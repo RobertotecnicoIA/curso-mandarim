@@ -1,0 +1,1787 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>五百字說華語 | Aprenda Chinês com 500 Palavras</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            tc: ['"Noto Sans TC"', 'sans-serif'],
+            sc: ['"Noto Sans SC"', 'sans-serif'],
+          },
+          colors: {
+            paper: '#FAF7F2',
+            paperDark: '#F0EAE0',
+            cinnabar: '#C83E3B',
+            cinnabarDark: '#A32E2B',
+            jade: '#2E6F5E',
+            jadeLight: '#E6F0ED',
+            ink: '#1F2421',
+            gold: '#C49A45',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1F2421;
+      font-family: 'Inter', sans-serif;
+    }
+    .font-zh-tc { font-family: 'Noto Sans TC', sans-serif; }
+    .font-zh-sc { font-family: 'Noto Sans SC', sans-serif; }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F0EAE0; }
+    ::-webkit-scrollbar-thumb { background: #C5BDB0; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #A39A8C; }
+    .speaking-pulse {
+      animation: pulseRing 1.5s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(200, 62, 59, 0.45); }
+      70% { box-shadow: 0 0 0 10px rgba(200, 62, 59, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(200, 62, 59, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-cinnabar selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-ink text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm max-w-sm">
+    <span id="toast-icon" class="text-gold text-lg">●</span>
+    <span id="toast-msg">Notificação</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-paper/95 backdrop-blur border-b border-stone-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" class="lg:hidden p-2 rounded-xl hover:bg-paperDark text-ink" aria-label="Abrir Menu">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-cinnabar text-white flex items-center justify-center font-zh-tc font-bold text-lg shadow-sm">
+            華語
+          </div>
+          <div>
+            <h1 class="font-bold text-base sm:text-lg leading-tight text-ink flex items-center gap-2">
+              <span>五百字說華語</span>
+              <span class="hidden sm:inline-block text-xs font-medium px-2 py-0.5 rounded-full bg-jadeLight text-jade">中葡文版</span>
+            </h1>
+            <p class="text-xs text-stone-500">Aprenda Chinês com 500 Palavras</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Global Script & View Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Main Mode Switcher -->
+        <div class="hidden md:flex bg-paperDark p-1 rounded-xl border border-stone-200">
+          <button onclick="switchAppView('course')" id="nav-btn-course" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-cinnabar shadow-sm">
+            📚 Curso (30 Lições)
+          </button>
+          <button onclick="switchAppView('studio')" id="nav-btn-studio" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition text-stone-600 hover:text-ink">
+            🎬 Estúdio Áudio/Vídeo & Tradutor
+          </button>
+        </div>
+
+        <!-- Script Display Filter -->
+        <div class="flex items-center bg-paperDark p-1 rounded-xl border border-stone-200 text-xs">
+          <button onclick="setScriptMode('both')" id="script-both" class="px-2.5 py-1.5 rounded-lg font-semibold bg-ink text-white transition" title="Mostrar Tradicional e Simplificado">
+            繁 + 简
+          </button>
+          <button onclick="setScriptMode('tc')" id="script-tc" class="px-2.5 py-1.5 rounded-lg font-semibold text-stone-600 hover:text-ink transition" title="Apenas Mandarim Tradicional">
+            繁體
+          </button>
+          <button onclick="setScriptMode('sc')" id="script-sc" class="px-2.5 py-1.5 rounded-lg font-semibold text-stone-600 hover:text-ink transition" title="Apenas Mandarim Simplificado">
+            简体
+          </button>
+        </div>
+
+        <!-- Speech Rate Selector -->
+        <select id="speech-rate" aria-label="Velocidade do áudio" class="hidden sm:block bg-white border border-stone-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-stone-700 focus:outline-none focus:border-cinnabar">
+          <option value="0.7">🐢 0.7x Lento</option>
+          <option value="0.95" selected>🔊 1.0x Normal</option>
+          <option value="1.2">⚡ 1.2x Rápido</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Mobile Mode Bar -->
+    <div class="md:hidden flex border-t border-stone-200 bg-paperDark px-4 py-1.5 gap-2">
+      <button onclick="switchAppView('course')" id="mob-btn-course" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-white text-cinnabar shadow-sm">
+        📚 Curso (30 Lições)
+      </button>
+      <button onclick="switchAppView('studio')" id="mob-btn-studio" class="flex-1 py-1.5 rounded-lg text-xs font-semibold text-stone-600">
+        🎬 Tradutor Áudio/Vídeo
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-black/40 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar: 30 Lessons Index -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 w-72 h-[calc(100vh-4rem)] bg-paper border-r border-stone-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-300">
+      <div class="p-4 border-b border-stone-200/80">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-stone-500">Índice do Curso (目錄)</span>
+          <span id="progress-badge" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-cinnabar/10 text-cinnabar">0/30</span>
+        </div>
+        <div class="w-full bg-paperDark h-2 rounded-full overflow-hidden">
+          <div id="progress-bar" class="bg-jade h-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <div class="mt-3 relative">
+          <input type="text" id="lesson-search" placeholder="Buscar lição ou palavra..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-stone-200 rounded-xl focus:outline-none focus:border-cinnabar" />
+          <svg class="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+      </div>
+
+      <div id="lesson-list" class="flex-1 overflow-y-auto p-2.5 space-y-1">
+        <!-- Populated dynamically -->
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+
+      <!-- VIEW 1: COURSE LESSONS -->
+      <div id="view-course" class="space-y-6">
+        <!-- Lesson Banner Header -->
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200/90 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+              <span id="lesson-number-badge" class="px-2.5 py-0.5 rounded-lg bg-cinnabar text-white text-xs font-bold">第一課 • Lição 1</span>
+              <span id="lesson-status-badge" class="px-2.5 py-0.5 rounded-lg bg-paperDark text-stone-600 text-xs font-medium">Conteúdo Completo</span>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-3">
+              <h2 id="lesson-title-tc" class="text-2xl sm:text-3xl font-bold font-zh-tc text-ink">您早</h2>
+              <span id="lesson-title-sc" class="text-xl sm:text-2xl font-medium font-zh-sc text-jade">(您早)</span>
+              <span id="lesson-title-py" class="text-sm font-medium text-cinnabar">nín zǎo</span>
+            </div>
+            <p id="lesson-title-pt" class="text-stone-600 text-sm sm:text-base mt-1 font-medium">Bom dia</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="playFullDialogue()" id="btn-play-all" class="px-4 py-2.5 rounded-xl bg-cinnabar hover:bg-cinnabarDark text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-sm transition">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+              <span>Ouvir Diálogo Completo</span>
+            </button>
+            <button onclick="toggleLessonComplete()" id="btn-complete-lesson" class="px-3.5 py-2.5 rounded-xl border border-stone-200 hover:bg-jadeLight hover:border-jade hover:text-jade text-stone-700 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition">
+              <span>✓ Concluir Lição</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Animated Video Lesson Theater (Interactive Multimedia Player) -->
+        <section class="bg-stone-900 rounded-2xl overflow-hidden shadow-md border border-stone-800">
+          <div class="px-4 py-2.5 bg-stone-950/80 border-b border-stone-800 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cinnabar animate-pulse"></span>
+              <span class="text-xs font-semibold text-stone-200 tracking-wide uppercase">Vídeo-Aula Animada & Legendas Trilíngues</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-stone-400">
+              <span>Cena Ilustrada Sincronizada</span>
+            </div>
+          </div>
+
+          <div class="relative w-full aspect-[16/9] sm:aspect-[21/9] bg-gradient-to-b from-sky-100 to-amber-50 overflow-hidden">
+            <canvas id="video-canvas" class="w-full h-full block"></canvas>
+
+            <!-- Subtitle Overlay -->
+            <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/70 to-transparent pt-10 pb-4 px-4 sm:px-8 text-center">
+              <div id="video-speaker" class="inline-block px-2.5 py-0.5 rounded-full bg-cinnabar text-white text-[11px] font-bold mb-1">
+                李太太 (Sra. Li)
+              </div>
+              <div id="video-sub-tc" class="text-white font-zh-tc text-lg sm:text-2xl font-bold tracking-wide drop-shadow">
+                王先生，您早。
+              </div>
+              <div id="video-sub-sc" class="text-emerald-300 font-zh-sc text-sm sm:text-base font-medium mt-0.5">
+                简体: 王先生，您早。
+              </div>
+              <div id="video-sub-py" class="text-amber-300 text-xs sm:text-sm font-medium mt-0.5">
+                Wáng xiān shēng, nín zǎo.
+              </div>
+              <div id="video-sub-pt" class="text-stone-200 text-xs sm:text-sm mt-1 italic">
+                "Sr. Wang: Bom dia, Sr. Wang."
+              </div>
+            </div>
+          </div>
+
+          <!-- Video Controls Bar -->
+          <div class="bg-stone-900 px-4 py-3 flex flex-wrap items-center justify-between gap-3 border-t border-stone-800">
+            <div class="flex items-center gap-2">
+              <button onclick="toggleVideoPlay()" id="video-play-btn" class="w-9 h-9 rounded-xl bg-cinnabar hover:bg-cinnabarDark text-white flex items-center justify-center transition">
+                <svg id="video-play-icon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+              </button>
+              <button onclick="stepVideoLine(-1)" class="p-2 rounded-lg text-stone-300 hover:bg-stone-800 text-xs font-semibold" title="Fala anterior">⏮ Anterior</button>
+              <button onclick="stepVideoLine(1)" class="p-2 rounded-lg text-stone-300 hover:bg-stone-800 text-xs font-semibold" title="Próxima fala">Próxima ⏭</button>
+            </div>
+
+            <!-- Timeline Progress -->
+            <div class="flex-1 min-w-[140px] flex items-center gap-3">
+              <span id="video-step-label" class="text-xs text-stone-400 font-mono">1 / 6</span>
+              <div class="flex-1 bg-stone-700 h-2 rounded-full overflow-hidden cursor-pointer" onclick="scrubVideo(event)">
+                <div id="video-progress-fill" class="bg-cinnabar h-full transition-all duration-300" style="width: 16%"></div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button onclick="speakCurrentVideoLine('zh')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 text-xs font-semibold">
+                🔊 Mandarim
+              </button>
+              <button onclick="speakCurrentVideoLine('pt')" class="px-2.5 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-emerald-300 text-xs font-semibold">
+                🔊 Português
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Pedagogical Tabs (4 Units from the Book) -->
+        <div class="flex overflow-x-auto bg-paperDark p-1.5 rounded-2xl border border-stone-200 gap-1">
+          <button onclick="switchLessonTab('leitura')" id="tab-leitura" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-cinnabar shadow-sm transition">
+            一 課文 Leitura
+          </button>
+          <button onclick="switchLessonTab('vocab')" id="tab-vocab" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition">
+            二 字與詞 Vocabulário
+          </button>
+          <button onclick="switchLessonTab('revisao')" id="tab-revisao" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition">
+            三 溫習 Revisão
+          </button>
+          <button onclick="switchLessonTab('pratica')" id="tab-pratica" class="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition">
+            四 應用 Prática & Quiz
+          </button>
+        </div>
+
+        <!-- TAB 1: LEITURA (Dialogue) -->
+        <div id="panel-leitura" class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <p class="text-xs text-stone-500">Clique nos botões de áudio para ouvir a pronúncia nativa em Mandarim ou a tradução em Português.</p>
+            <div class="flex items-center gap-3 text-xs">
+              <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="toggle-pinyin" checked onchange="renderLessonContent()" class="accent-cinnabar rounded" />
+                <span class="font-medium text-stone-700">Pinyin</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="toggle-zhuyin" checked onchange="renderLessonContent()" class="accent-cinnabar rounded" />
+                <span class="font-medium text-stone-700">Zhuyin (注音)</span>
+              </label>
+              <label class="flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="toggle-pt" checked onchange="renderLessonContent()" class="accent-cinnabar rounded" />
+                <span class="font-medium text-stone-700">Português</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="dialogue-container" class="space-y-3">
+            <!-- Dialogue cards rendered here -->
+          </div>
+        </div>
+
+        <!-- TAB 2: VOCABULÁRIO (字與詞) -->
+        <div id="panel-vocab" class="hidden space-y-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="vocab-container">
+            <!-- Vocabulary cards rendered here -->
+          </div>
+        </div>
+
+        <!-- TAB 3: REVISÃO (溫習 - Pure Character Recognition) -->
+        <div id="panel-revisao" class="hidden space-y-4">
+          <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-amber-900 text-sm">Modo 溫習 (Revisão sem apoio fonético)</h3>
+              <p class="text-xs text-amber-800 mt-0.5">Conforme o método original do livro, o Pinyin e o Português ficam ocultos para testar sua leitura direta dos ideogramas. Clique em qualquer linha para revelar a ajuda.</p>
+            </div>
+            <button onclick="toggleRevealAllRevision()" id="btn-reveal-rev" class="px-3 py-2 rounded-xl bg-amber-600 text-white text-xs font-semibold hover:bg-amber-700 shrink-0">
+              👁️ Mostrar/Ocultar Traduções
+            </button>
+          </div>
+          <div id="revision-container" class="bg-white rounded-2xl p-5 border border-stone-200 space-y-4">
+            <!-- Revision lines -->
+          </div>
+        </div>
+
+        <!-- TAB 4: PRÁTICA & QUIZ (應用) -->
+        <div id="panel-pratica" class="hidden space-y-6">
+          <!-- Extra Practice Dialogue -->
+          <div class="bg-white rounded-2xl p-5 border border-stone-200 space-y-3">
+            <h3 class="font-bold text-ink text-base flex items-center gap-2">
+              <span class="w-6 h-6 rounded-lg bg-jade text-white text-xs flex items-center justify-center">四</span>
+              <span>Diálogo de Aplicação (應用對話)</span>
+            </h3>
+            <div id="practice-dialogue-container" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Interactive Quiz -->
+          <div class="bg-white rounded-2xl p-5 border border-stone-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 class="font-bold text-ink text-base">🎯 Exercício Interativo de Compreensão</h3>
+              <span id="quiz-score" class="text-xs font-bold px-2.5 py-1 rounded-full bg-jadeLight text-jade">Pontuação: 0</span>
+            </div>
+            <div id="quiz-container" class="space-y-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: AUDIO / VIDEO TRANSLATION STUDIO -->
+      <div id="view-studio" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl p-5 sm:p-6 border border-stone-200 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-100 pb-4">
+            <div>
+              <span class="px-2.5 py-0.5 rounded-lg bg-jadeLight text-jade text-xs font-bold">Laboratório Multimídia</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-ink mt-1">Estúdio de Tradução Áudio & Vídeo</h2>
+              <p class="text-xs sm:text-sm text-stone-500 mt-0.5">Importe um vídeo ou áudio local para legendar, use o reconhecimento de voz ao vivo ou traduza frases entre Português, Mandarim Tradicional e Simplificado.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+            <!-- Left: Media Player & Voice Capture -->
+            <div class="space-y-4">
+              <div class="bg-paperDark/60 rounded-2xl p-4 border border-stone-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-sm text-ink">1. Player de Vídeo / Áudio Local</h3>
+                  <label class="cursor-pointer px-3 py-1.5 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-stone-800 transition">
+                    📁 Carregar Arquivo (MP4/MP3/WAV)
+                    <input type="file" id="media-upload" accept="video/*,audio/*" class="hidden" onchange="handleMediaUpload(event)" />
+                  </label>
+                </div>
+
+                <div id="uploaded-media-wrapper" class="bg-stone-900 rounded-xl overflow-hidden aspect-video flex flex-col items-center justify-center relative">
+                  <video id="custom-video-player" controls class="w-full h-full hidden"></video>
+                  <div id="media-placeholder" class="text-center p-6">
+                    <div class="text-3xl mb-2">🎞️</div>
+                    <p class="text-xs text-stone-300 font-medium">Nenhum vídeo ou áudio externo carregado.</p>
+                    <p class="text-[11px] text-stone-400 mt-1">Carregue um arquivo acima para assistir e traduzir trechos ao lado, ou use o gravador de voz abaixo.</p>
+                  </div>
+                  <!-- Live Subtitle Overlay on Custom Video -->
+                  <div id="custom-video-sub-overlay" class="hidden absolute bottom-12 inset-x-4 bg-black/80 text-white p-2.5 rounded-xl text-center pointer-events-none">
+                    <p id="overlay-tc" class="font-zh-tc text-sm font-bold"></p>
+                    <p id="overlay-sc" class="font-zh-sc text-xs text-emerald-300"></p>
+                    <p id="overlay-pt" class="text-xs text-amber-200"></p>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Microphone / Speech-to-Text -->
+              <div class="bg-paperDark/60 rounded-2xl p-4 border border-stone-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-sm text-ink">2. Captura de Áudio por Microfone (Voz → Texto)</h3>
+                  <select id="mic-lang" class="bg-white border border-stone-200 rounded-lg px-2 py-1 text-xs font-medium">
+                    <option value="pt-BR">Falar em Português (BR)</option>
+                    <option value="zh-TW">Falar em Mandarim (Taiwan)</option>
+                    <option value="zh-CN">Falar em Mandarim (China)</option>
+                  </select>
+                </div>
+                <div class="flex items-center gap-3">
+                  <button onclick="toggleSpeechRecognition()" id="btn-mic-record" class="px-4 py-2.5 rounded-xl bg-cinnabar text-white text-xs font-bold flex items-center gap-2 hover:bg-cinnabarDark transition">
+                    <span>🎙️ Iniciar Gravação de Voz</span>
+                  </button>
+                  <span id="mic-status" class="text-xs text-stone-500">Pronto para ouvir...</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Trilingual Translator & TTS Output -->
+            <div class="space-y-4">
+              <div class="bg-paper rounded-2xl p-4 border border-stone-200 space-y-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-bold text-sm text-ink">3. Tradutor Trilíngue Instantâneo</h3>
+                  <div class="flex gap-1.5">
+                    <button onclick="fillSamplePhrase('bomdia')" class="text-[11px] px-2 py-1 rounded-lg bg-white border border-stone-200 hover:border-cinnabar">Ex: Saudação</button>
+                    <button onclick="fillSamplePhrase('escola')" class="text-[11px] px-2 py-1 rounded-lg bg-white border border-stone-200 hover:border-cinnabar">Ex: Escola</button>
+                    <button onclick="fillSamplePhrase('preco')" class="text-[11px] px-2 py-1 rounded-lg bg-white border border-stone-200 hover:border-cinnabar">Ex: Compras</button>
+                  </div>
+                </div>
+
+                <textarea id="studio-input" rows="3" placeholder="Digite ou fale em Português ou Chinês (Tradicional/Simplificado) para traduzir e ouvir..." class="w-full p-3 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-cinnabar"></textarea>
+
+                <div class="flex flex-wrap gap-2">
+                  <button onclick="runStudioTranslation()" class="px-4 py-2 rounded-xl bg-jade hover:bg-emerald-800 text-white text-xs font-bold transition">
+                    🔄 Traduzir para PT / 繁體 / 简体
+                  </button>
+                  <button onclick="syncToCustomVideo()" class="px-3 py-2 rounded-xl bg-white border border-stone-200 hover:bg-paperDark text-xs font-semibold text-stone-700">
+                    📺 Exibir como Legenda no Vídeo
+                  </button>
+                </div>
+
+                <!-- Results Boxes -->
+                <div class="space-y-2.5 pt-2">
+                  <!-- Traditional -->
+                  <div class="bg-white p-3 rounded-xl border border-stone-200">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-cinnabar">Mandarim Tradicional (繁體中文)</span>
+                      <button onclick="speakText(document.getElementById('res-tc').innerText, 'zh-TW')" class="text-xs px-2 py-0.5 rounded-lg bg-cinnabar/10 text-cinnabar font-semibold hover:bg-cinnabar hover:text-white transition">🔊 Ouvir (TW)</button>
+                    </div>
+                    <p id="res-tc" class="font-zh-tc text-lg font-bold text-ink">你好，很高興認識你！</p>
+                    <p id="res-py" class="text-xs text-stone-500 mt-0.5">nǐ hǎo, hěn gāo xìng rèn shì nǐ!</p>
+                  </div>
+
+                  <!-- Simplified -->
+                  <div class="bg-white p-3 rounded-xl border border-stone-200">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-jade">Mandarim Simplificado (简体中文)</span>
+                      <button onclick="speakText(document.getElementById('res-sc').innerText, 'zh-CN')" class="text-xs px-2 py-0.5 rounded-lg bg-jadeLight text-jade font-semibold hover:bg-jade hover:text-white transition">🔊 Ouvir (CN)</button>
+                    </div>
+                    <p id="res-sc" class="font-zh-sc text-lg font-bold text-ink">你好，很高兴认识你！</p>
+                  </div>
+
+                  <!-- Portuguese -->
+                  <div class="bg-white p-3 rounded-xl border border-stone-200">
+                    <div class="flex items-center justify-between mb-1">
+                      <span class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Português (Tradução)</span>
+                      <button onclick="speakText(document.getElementById('res-pt').innerText, 'pt-BR')" class="text-xs px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-semibold hover:bg-amber-600 hover:text-white transition">🔊 Ouvir (PT)</button>
+                    </div>
+                    <p id="res-pt" class="text-sm font-medium text-ink">Olá, muito prazer em conhecê-lo!</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Character Detail Modal -->
+  <div id="char-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-stone-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <span class="text-xs font-bold uppercase tracking-wider text-cinnabar">Ficha do Ideograma (生字卡)</span>
+        <button onclick="closeCharModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-500">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3 text-center">
+        <div class="bg-paper rounded-xl p-4 border border-stone-200">
+          <span class="text-[10px] font-bold uppercase text-stone-400 block mb-1">Tradicional (繁體)</span>
+          <div id="modal-char-tc" class="text-5xl font-zh-tc font-bold text-ink">學</div>
+        </div>
+        <div class="bg-jadeLight/40 rounded-xl p-4 border border-jade/20">
+          <span class="text-[10px] font-bold uppercase text-jade block mb-1">Simplificado (简体)</span>
+          <div id="modal-char-sc" class="text-5xl font-zh-sc font-bold text-jade">学</div>
+        </div>
+      </div>
+      <div class="text-center space-y-1">
+        <div id="modal-char-py" class="text-lg font-bold text-cinnabar">xué</div>
+        <div id="modal-char-zy" class="text-sm text-stone-500 font-zh-tc">ㄒㄩㄝˊ</div>
+        <div id="modal-char-pt" class="text-base font-semibold text-ink">Aprender; estudar</div>
+        <p id="modal-char-stroke" class="text-xs text-stone-500 pt-1">Ordem dos traços: 16 traços (Trad.) / 8 traços (Simp.)</p>
+      </div>
+      <div class="bg-paperDark/60 p-3 rounded-xl space-y-1">
+        <span class="text-[11px] font-bold text-stone-500">Exemplo do Livro:</span>
+        <p id="modal-ex-tc" class="font-zh-tc font-bold text-sm text-ink"></p>
+        <p id="modal-ex-sc" class="font-zh-sc text-xs text-jade"></p>
+        <p id="modal-ex-pt" class="text-xs text-stone-600 italic"></p>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="speakModalWord()" class="flex-1 py-2.5 rounded-xl bg-cinnabar text-white text-xs font-bold hover:bg-cinnabarDark">🔊 Pronunciar Palavra</button>
+        <button onclick="closeCharModal()" class="px-4 py-2.5 rounded-xl border border-stone-200 text-xs font-semibold text-stone-700 hover:bg-stone-50">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TRADITIONAL <-> SIMPLIFIED DICTIONARY & CONVERTER ENGINE
+    // =========================================================================
+    const T2S_MAP = {
+      '說':'说','華':'华','語':'语','課':'课','學':'学','習':'习','應':'应','國':'国','會':'会',
+      '這':'这','什':'什','麼':'么','筆':'笔','書':'书','裡':'里','裏':'里','誰':'谁','老':'老',
+      '師':'师','寫':'写','幾':'几','個':'个','孩':'孩','們':'们','還':'还','樣':'样','聰':'聪',
+      '請':'请','問':'问','貴':'贵','紹':'绍','興':'兴','認':'认','識':'识','經':'经','關':'关',
+      '係':'系','點':'点','鐘':'钟','時':'时','從':'从','意':'意','畫':'画','簡單':'简单','簡':'简',
+      '單':'单','後':'后','間':'间','號':'号','商':'商','覺':'觉','隨':'随','見':'见','練':'练',
+      '該':'该','準':'准','備':'备','紙':'纸','硯':'砚','買':'买','賣':'卖','貨':'货','東':'东',
+      '錢':'钱','塊':'块','種':'种','對':'对','開':'开','現':'现','飯':'饭','離':'离','遠':'远',
+      '車':'车','歡':'欢','麻煩':'麻烦','煩':'烦','進':'进','兒':'儿','馬':'马','讓':'让','剛':'刚',
+      '幅':'幅','樹':'树','鳥':'鸟','隻':'只','難':'难','試':'试','電':'电','話':'话','闆':'板',
+      '碼':'码','內':'内','臺':'台','題':'题','過':'过','通':'通','講':'讲','壞':'坏','錯':'错',
+      '聽':'听','鈴':'铃','聲':'声','趕':'赶','掛':'挂','斷':'断','訴':'诉','親':'亲','媽':'妈',
+      '姊':'姐','週':'周','氣':'气','臥':'卧','廳':'厅','雙':'双','襪':'袜','運':'运','動':'动',
+      '褲':'裤','折':'折','邊':'边','風':'风','泳':'泳','結':'结','長':'长','較':'较','髮':'发',
+      '愛':'爱','牙':'牙','門':'门','台灣':'台湾','灣':'湾','鉛':'铅','鋼':'钢','員':'员','兩':'两',
+      '萬':'万','零':'零','嗎':'吗','呢':'呢','謝':'谢','對不起':'对不起','沒':'没','有':'有','來':'来'
+    };
+
+    const S2T_MAP = Object.fromEntries(Object.entries(T2S_MAP).map(([k, v]) => [v, k]));
+
+    function toSimplified(text) {
+      if (!text) return '';
+      return text.split('').map(ch => T2S_MAP[ch] || ch).join('');
+    }
+
+    function toTraditional(text) {
+      if (!text) return '';
+      return text.split('').map(ch => S2T_MAP[ch] || ch).join('');
+    }
+
+    // =========================================================================
+    // 2. CURRICULUM DATA (Authentic Content from "五百字說華語")
+    // =========================================================================
+    const LESSONS_DATA = [
+      {
+        id: 1,
+        numZh: '第一課',
+        titleTc: '您早',
+        pinyin: 'nín zǎo',
+        titlePt: 'Bom dia',
+        sceneType: 'morning_bike',
+        dialogue: [
+          { speaker: '李太太 (Sra. Li)', tc: '王先生，您早。', zy: 'ㄌㄧˇ ㄊㄞˋ ㄊㄞ˙：ㄨㄤˊ ㄒㄧㄢ ㄕㄥ，ㄋㄧㄣˊ ㄗㄠˇ。', py: 'Wáng xiān shēng, nín zǎo.', pt: 'Sr. Wang, bom dia.' },
+          { speaker: '王先生 (Sr. Wang)', tc: '早，李太太，您早。', zy: 'ㄨㄤˊ ㄒㄧㄢ ㄕㄥ：ㄗㄠˇ，ㄌㄧˇ ㄊㄞˋ ㄊㄞ˙，ㄋㄧㄣˊ ㄗㄠˇ。', py: 'Zǎo, Lǐ tài tai, nín zǎo.', pt: 'Bom dia, Sra. Li, bom dia.' },
+          { speaker: '李太太 (Sra. Li)', tc: '您好嗎？', zy: 'ㄌㄧˇ ㄊㄞˋ ㄊㄞ˙：ㄋㄧㄣˊ ㄏㄠˇ ㄇㄚ˙？', py: 'Nín hǎo ma?', pt: 'Como está?' },
+          { speaker: '王先生 (Sr. Wang)', tc: '我很好，謝謝您。', zy: 'ㄨㄤˊ ㄒㄧㄢ ㄕㄥ：ㄨㄛˇ ㄏㄣˇ ㄏㄠˇ，ㄒㄧㄝˋ ㄒㄧㄝ˙ ㄋㄧㄣˊ。', py: 'Wǒ hěn hǎo, xiè xie nín.', pt: 'Eu estou muito bem, obrigado.' },
+          { speaker: '李太太 (Sra. Li)', tc: '王太太好嗎？', zy: 'ㄌㄧˇ ㄊㄞˋ ㄊㄞ˙：ㄨㄤˊ ㄊㄞˋ ㄊㄞ˙ ㄏㄠˇ ㄇㄚ˙？', py: 'Wáng tài tai hǎo ma?', pt: 'Como está a Sra. Wang?' },
+          { speaker: '王先生 (Sr. Wang)', tc: '她很好，謝謝。', zy: 'ㄨㄤˊ ㄒㄧㄢ ㄕㄥ：ㄊㄚ ㄏㄣˇ ㄏㄠˇ，ㄒㄧㄝˋ ㄒㄧㄝ˙。', py: 'Tā hěn hǎo, xiè xie.', pt: 'Ela está muito bem, obrigado.' }
+        ],
+        vocab: [
+          { tc: '先生', py: 'xiān shēng', zy: 'ㄒㄧㄢ ㄕㄥ', pt: 'Senhor; marido', strokes: '6 + 5 traços', exTc: '王先生，您好。', exPt: 'Olá, Sr. Wang.' },
+          { tc: '太太', py: 'tài tai', zy: 'ㄊㄞˋ ㄊㄞ˙', pt: 'Senhora; esposa', strokes: '4 + 4 traços', exTc: '李太太很好。', exPt: 'A Sra. Li está muito bem.' },
+          { tc: '您', py: 'nín', zy: 'ㄋㄧㄣˊ', pt: 'Você (forma respeitosa)', strokes: '11 traços', exTc: '您早。', exPt: 'Bom dia (ao senhor/à senhora).' },
+          { tc: '早', py: 'zǎo', zy: 'ㄗㄠˇ', pt: 'Cedo; bom dia', strokes: '6 traços', exTc: '李先生，您早。', exPt: 'Bom dia, Sr. Li.' },
+          { tc: '很', py: 'hěn', zy: 'ㄏㄣˇ', pt: 'Muito', strokes: '9 traços', exTc: '我很好。', exPt: 'Eu estou muito bem.' },
+          { tc: '謝謝', py: 'xiè xie', zy: 'ㄒㄧㄝˋ ㄒㄧㄝ˙', pt: 'Obrigado(a)', strokes: '17 + 17 traços', exTc: '謝謝您。', exPt: 'Obrigado ao senhor(a).' }
+        ],
+        practice: [
+          { speaker: '世平 (Shi-ping)', tc: '美華，你早。', py: 'Měi huá, nǐ zǎo.', pt: 'Mei-hua, bom dia.' },
+          { speaker: '美華 (Mei-hua)', tc: '早，世平，你早。', py: 'Zǎo, Shì píng, nǐ zǎo.', pt: 'Bom dia, Shi-ping, bom dia.' },
+          { speaker: '世平 (Shi-ping)', tc: '你好嗎？', py: 'Nǐ hǎo ma?', pt: 'Como vai?' },
+          { speaker: '美華 (Mei-hua)', tc: '我很好，謝謝你。', py: 'Wǒ hěn hǎo, xiè xie nǐ.', pt: 'Eu estou muito bem, obrigada.' }
+        ],
+        quiz: [
+          { q: 'Como se diz "Bom dia" de forma respeitosa em mandarim?', opts: ['您早 (nín zǎo)', '謝謝 (xiè xie)', '再見 (zài jiàn)'], ans: 0 },
+          { q: 'O que significa "我很好，謝謝您"?', opts: ['Quem é você?', 'Eu estou muito bem, obrigado.', 'Ela está ocupada.'], ans: 1 }
+        ]
+      },
+      {
+        id: 2,
+        numZh: '第二課',
+        titleTc: '您好嗎？',
+        pinyin: 'nín hǎo ma?',
+        titlePt: 'Como vai você?',
+        sceneType: 'street_chat',
+        dialogue: [
+          { speaker: '王先生 (Sr. Wang)', tc: '李先生，您好。', zy: 'ㄌㄧˇ ㄒㄧㄢ ㄕㄥ，ㄋㄧㄣˊ ㄏㄠˇ。', py: 'Lǐ xiān shēng, nín hǎo.', pt: 'Como vai você, Sr. Li?' },
+          { speaker: '李先生 (Sr. Li)', tc: '王先生，你好。', zy: 'ㄨㄤˊ ㄒㄧㄢ ㄕㄥ，ㄋㄧˇ ㄏㄠˇ。', py: 'Wáng xiān shēng, nǐ hǎo.', pt: 'Olá Sr. Wang.' },
+          { speaker: '王先生 (Sr. Wang)', tc: '您忙嗎？', zy: 'ㄋㄧㄣˊ ㄇㄤˊ ㄇㄚ˙？', py: 'Nín máng ma?', pt: 'Você está ocupado?' },
+          { speaker: '李先生 (Sr. Li)', tc: '我很忙，您呢？', zy: 'ㄨㄛˇ ㄏㄣˇ ㄇㄤˊ，ㄋㄧㄣˊ ㄋㄜ˙？', py: 'Wǒ hěn máng, nín ne?', pt: 'Eu estou muito ocupado. E você?' },
+          { speaker: '王先生 (Sr. Wang)', tc: '我不忙。我們都不太忙。', zy: 'ㄨㄛˇ ㄅㄨˋ ㄇㄤˊ。ㄨㄛˇ ㄇㄣ˙ ㄉㄡ ㄅㄨˊ ㄊㄞˋ ㄇㄤˊ。', py: 'Wǒ bù máng. Wǒ men dōu bú tài máng.', pt: 'Eu não estou ocupado. Nenhum de nós está muito ocupado.' }
+        ],
+        vocab: [
+          { tc: '忙', py: 'máng', zy: 'ㄇㄤˊ', pt: 'Ocupado(a), atarefado(a)', strokes: '6 traços', exTc: '我很忙。', exPt: 'Eu estou muito ocupado.' },
+          { tc: '呢', py: 'ne', zy: 'ㄋㄜ˙', pt: 'Partícula interrogativa ("e você?")', strokes: '8 traços', exTc: '我很好，你呢？', exPt: 'Estou muito bem, e você?' },
+          { tc: '不', py: 'bù', zy: 'ㄅㄨˋ', pt: 'Não (negação)', strokes: '4 traços', exTc: '我不忙。', exPt: 'Eu não estou ocupado.' },
+          { tc: '也', py: 'yě', zy: 'ㄧㄝˇ', pt: 'Também', strokes: '3 traços', exTc: '他忙我也忙。', exPt: 'Ele está ocupado e eu também.' },
+          { tc: '們', py: 'men', zy: 'ㄇㄣ˙', pt: 'Sufixo de plural para pessoas', strokes: '10 traços', exTc: '我們都是學生。', exPt: 'Nós todos somos estudantes.' },
+          { tc: '都', py: 'dōu', zy: 'ㄉㄡ', pt: 'Todos, ambos', strokes: '11 traços', exTc: '我們都好。', exPt: 'Estamos todos bem.' }
+        ],
+        practice: [
+          { speaker: '王太太 (Sra. Wang)', tc: '李先生，你好。你忙不忙？', py: 'Lǐ xiān shēng, nǐ hǎo. Nǐ máng bù máng?', pt: 'Olá Sr. Li, você está ocupado?' },
+          { speaker: '李先生 (Sr. Li)', tc: '我不太忙，你呢？', py: 'Wǒ bú tài máng, nǐ ne?', pt: 'Eu não estou muito ocupado, e você?' },
+          { speaker: '王太太 (Sra. Wang)', tc: '我很忙，我們都很忙。', py: 'Wǒ hěn máng, wǒ men dōu hěn máng.', pt: 'Estou muito ocupada, estamos todos muito ocupados.' }
+        ],
+        quiz: [
+          { q: 'Como se diz "Nós" em mandarim?', opts: ['你們 (nǐ men)', '我們 (wǒ men)', '他們 (tā men)'], ans: 1 },
+          { q: 'Qual o significado de "不太忙"?', opts: ['Muito ocupado', 'Não muito ocupado', 'Sempre ocupado'], ans: 1 }
+        ]
+      },
+      {
+        id: 3,
+        numZh: '第三課',
+        titleTc: '這是什麼？',
+        pinyin: 'zhè shì shé me?',
+        titlePt: 'O que é isso?',
+        sceneType: 'calligraphy_desk',
+        dialogue: [
+          { speaker: '甲 (Pessoa A)', tc: '這是什麼？', zy: 'ㄓㄜˋ ㄕˋ ㄕㄜˊ ㄇㄜ˙？', py: 'Zhè shì shé me?', pt: 'O que é isso?' },
+          { speaker: '乙 (Pessoa B)', tc: '這是一枝筆。', zy: 'ㄓㄜˋ ㄕˋ ㄧˋ ㄓ ㄅㄧˇ。', py: 'Zhè shì yì zhī bǐ.', pt: 'Isto é um instrumento de escrita (caneta/pincel).' },
+          { speaker: '甲 (Pessoa A)', tc: '這是一枝什麼筆？', zy: 'ㄓㄜˋ ㄕˋ ㄧˋ ㄓ ㄕㄜˊ ㄇㄜ˙ ㄅㄧˇ？', py: 'Zhè shì yì zhī shé me bǐ?', pt: 'Que tipo de instrumento de escrita é esse?' },
+          { speaker: '乙 (Pessoa B)', tc: '這是一枝毛筆。', zy: 'ㄓㄜˋ ㄕˋ ㄧˋ ㄓ ㄇㄠˊ ㄅㄧˇ。', py: 'Zhè shì yì zhī máo bǐ.', pt: 'Isto é um pincel de caligrafia.' },
+          { speaker: '甲 (Pessoa A)', tc: '那是本什麼書？', zy: 'ㄋㄚˋ ㄕˋ ㄅㄣˇ ㄕㄜˊ ㄇㄜ˙ ㄕㄨ？', py: 'Nà shì běn shé me shū?', pt: 'Que tipo de livro é aquele?' },
+          { speaker: '乙 (Pessoa B)', tc: '那是本中文書。', zy: 'ㄋㄚˋ ㄕˋ ㄅㄣˇ ㄓㄨㄥ ㄨㄣˊ ㄕㄨ。', py: 'Nà shì běn zhōng wén shū.', pt: 'Aquele é um livro chinês.' }
+        ],
+        vocab: [
+          { tc: '這', py: 'zhè', zy: 'ㄓㄜˋ', pt: 'Este, isto', strokes: '11 traços', exTc: '這是書。', exPt: 'Isto é um livro.' },
+          { tc: '是', py: 'shì', zy: 'ㄕˋ', pt: 'Ser (é)', strokes: '9 traços', exTc: '這是筆。', exPt: 'Isto é uma caneta.' },
+          { tc: '什麼', py: 'shé me', zy: 'ㄕㄜˊ ㄇㄜ˙', pt: 'O quê?', strokes: '4 + 14 traços', exTc: '這是什麼？', exPt: 'O que é isso?' },
+          { tc: '毛筆', py: 'máo bǐ', zy: 'ㄇㄠˊ ㄅㄧˇ', pt: 'Pincel chinês de caligrafia', strokes: '4 + 12 traços', exTc: '這是一枝毛筆。', exPt: 'Este é um pincel chinês.' },
+          { tc: '中文', py: 'zhōng wén', zy: 'ㄓㄨㄥ ㄨㄣˊ', pt: 'Língua chinesa', strokes: '4 + 4 traços', exTc: '那是本中文書。', exPt: 'Aquele é um livro em chinês.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '這兩本是什麼書？', py: 'Zhè liǎng běn shì shé me shū?', pt: 'Que tipos de livros são estes dois?' },
+          { speaker: '乙 (B)', tc: '這兩本是中文書。', py: 'Zhè liǎng běn shì zhōng wén shū.', pt: 'Estes dois são livros de chinês.' }
+        ],
+        quiz: [
+          { q: 'Qual classificador é usado para livros (書)?', opts: ['枝 (zhī)', '本 (běn)', '個 (gè)'], ans: 1 },
+          { q: 'O que é "毛筆 (máo bǐ)"?', opts: ['Lápis', 'Pincel de caligrafia', 'Livro de inglês'], ans: 1 }
+        ]
+      },
+      {
+        id: 4,
+        numZh: '第四課',
+        titleTc: '你到那裡去？',
+        pinyin: 'nǐ dào nǎ lǐ qù?',
+        titlePt: 'Para onde você vai?',
+        sceneType: 'school_gate',
+        dialogue: [
+          { speaker: '甲 (A)', tc: '你到那裡去？', zy: 'ㄋㄧˇ ㄉㄠˋ ㄋㄚˇ ㄌㄧˇ ㄑㄩˋ？', py: 'Nǐ dào nǎ lǐ qù?', pt: 'Para onde você vai?' },
+          { speaker: '乙 (B)', tc: '我到學校去。', zy: 'ㄨㄛˇ ㄉㄠˋ ㄒㄩㄝˊ ㄒㄧㄠˋ ㄑㄩˋ。', py: 'Wǒ dào xué xiào qù.', pt: 'Vou à escola.' },
+          { speaker: '甲 (A)', tc: '你去做什麼？', zy: 'ㄋㄧˇ ㄑㄩˋ ㄗㄨㄛˋ ㄕㄜˊ ㄇㄜ˙？', py: 'Nǐ qù zuò shé me?', pt: 'Para que você vai até lá?' },
+          { speaker: '乙 (B)', tc: '我去學中文。', zy: 'ㄨㄛˇ ㄑㄩˋ ㄒㄩㄝˊ ㄓㄨㄥ ㄨㄣˊ。', py: 'Wǒ qù xué zhōng wén.', pt: 'Para aprender chinês.' },
+          { speaker: '甲 (A)', tc: '那麼，他是老師，我們是學生。', zy: 'ㄋㄚˋ ㄇㄜ˙，ㄊㄚ ㄕˋ ㄌㄠˇ ㄕ，ㄨㄛˇ ㄇㄣ˙ ㄕˋ ㄒㄩㄝˊ ㄕㄥ。', py: 'Nà me, tā shì lǎo shī, wǒ men shì xué shēng.', pt: 'Então ele é professor e nós somos estudantes.' }
+        ],
+        vocab: [
+          { tc: '學校', py: 'xué xiào', zy: 'ㄒㄩㄝˊ ㄒㄧㄠˋ', pt: 'Escola', strokes: '16 + 10 traços', exTc: '我到學校去。', exPt: 'Eu vou para a escola.' },
+          { tc: '學', py: 'xué', zy: 'ㄒㄩㄝˊ', pt: 'Aprender, estudar', strokes: '16 traços', exTc: '我學中文。', exPt: 'Eu estudo chinês.' },
+          { tc: '教', py: 'jiāo', zy: 'ㄐㄧㄠ', pt: 'Ensinar, lecionar', strokes: '11 traços', exTc: '他教我們中文。', exPt: 'Ele nos ensina chinês.' },
+          { tc: '老師', py: 'lǎo shī', zy: 'ㄌㄠˇ ㄕ', pt: 'Professor(a)', strokes: '6 + 10 traços', exTc: '李先生是老師。', exPt: 'O Sr. Li é professor.' },
+          { tc: '學生', py: 'xué shēng', zy: 'ㄒㄩㄝˊ ㄕㄥ', pt: 'Estudante, aluno(a)', strokes: '16 + 5 traços', exTc: '我們都是學生。', exPt: 'Todos nós somos estudantes.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '你到學校去做什麼？', py: 'Nǐ dào xué xiào qù zuò shé me?', pt: 'Você vai à escola fazer o quê?' },
+          { speaker: '乙 (B)', tc: '我到學校去教中文。', py: 'Wǒ dào xué xiào qù jiāo zhōng wén.', pt: 'Eu vou à escola para lecionar chinês.' }
+        ],
+        quiz: [
+          { q: 'Como se diz "Professor" em chinês?', opts: ['學生 (xué shēng)', '老師 (lǎo shī)', '同學 (tóng xué)'], ans: 1 }
+        ]
+      },
+      {
+        id: 5,
+        numZh: '第五課',
+        titleTc: '誰是老師？',
+        pinyin: 'shéi shì lǎo shī?',
+        titlePt: 'Quem é o professor?',
+        sceneType: 'classroom',
+        dialogue: [
+          { speaker: '甲 (A)', tc: '你到這裡來學中文嗎？', zy: 'ㄋㄧˇ ㄉㄠˋ ㄓㄜˋ ㄌㄧˇ ㄌㄞˊ ㄒㄩㄝˊ ㄓㄨㄥ ㄨㄣˊ ㄇㄚ˙？', py: 'Nǐ dào zhè lǐ lái xué zhōng wén ma?', pt: 'Você vem aqui para aprender chinês?' },
+          { speaker: '乙 (B)', tc: '是的，我來學中文。', zy: 'ㄕˋ ㄉㄜ˙，ㄨㄛˇ ㄌㄞˊ ㄒㄩㄝˊ ㄓㄨㄥ ㄨㄣˊ。', py: 'Shì de, wǒ lái xué zhōng wén.', pt: 'Sim, venho aqui para aprender chinês.' },
+          { speaker: '甲 (A)', tc: '那麼我們是同學。', zy: 'ㄋㄚˋ ㄇㄜ˙ ㄨㄛˇ ㄇㄣ˙ ㄕˋ ㄊㄨㄥˊ ㄒㄩㄝˊ。', py: 'Nà me wǒ men shì tóng xué.', pt: 'Então nós somos colegas de classe.' },
+          { speaker: '乙 (B)', tc: '他是華人，他會說中文也會寫中文。', zy: 'ㄊㄚ ㄕˋ ㄏㄨㄚˊ ㄖㄣˊ，ㄊㄚ ㄏㄨㄟˋ ㄕㄨㄛ ㄓㄨㄥ ㄨㄣˊ ㄧㄝˇ ㄏㄨㄟˋ ㄒㄧㄝˇ ㄓㄨㄥ ㄨㄣˊ。', py: 'Tā shì huá rén, tā hùi shuō zhōng wén yě hùi xiě zhōng wén.', pt: 'Ele é chinês, sabe falar e escrever chinês.' }
+        ],
+        vocab: [
+          { tc: '同學', py: 'tóng xué', zy: 'ㄊㄨㄥˊ ㄒㄩㄝˊ', pt: 'Colega de classe', strokes: '6 + 16 traços', exTc: '我們是同學。', exPt: 'Somos colegas de turma.' },
+          { tc: '誰', py: 'shéi', zy: 'ㄕㄟˊ', pt: 'Quem', strokes: '15 traços', exTc: '誰是我們的老師？', exPt: 'Quem é o nosso professor?' },
+          { tc: '會', py: 'hùi', zy: 'ㄏㄨㄟˋ', pt: 'Saber (habilidade aprendida)', strokes: '13 traços', exTc: '他會說中文。', exPt: 'Ele sabe falar chinês.' },
+          { tc: '寫字', py: 'xiě zì', zy: 'ㄒㄧㄝˇ ㄗˋ', pt: 'Escrever caracteres', strokes: '15 + 6 traços', exTc: '我會寫毛筆字。', exPt: 'Sei escrever com pincel.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '他教我們什麼？', py: 'Tā jiāo wǒ men shé me?', pt: 'O que ele nos ensina?' },
+          { speaker: '乙 (B)', tc: '他教我們說中文，也教我們寫毛筆字。', py: 'Tā jiāo wǒ men shuō zhōng wén, yě jiāo wǒ men xiě máo bǐ zì.', pt: 'Ele nos ensina a falar chinês e a escrever com pincel.' }
+        ],
+        quiz: [
+          { q: 'O que significa "會說中文"?', opts: ['Não gosta de chinês', 'Sabe falar chinês', 'Escreve em inglês'], ans: 1 }
+        ]
+      },
+      {
+        id: 8,
+        numZh: '第八課',
+        titleTc: '差不多',
+        pinyin: 'chà bù duō',
+        titlePt: 'Quase igual',
+        sceneType: 'classroom',
+        dialogue: [
+          { speaker: '甲 (A)', tc: '男生跟女生一樣多嗎？', zy: 'ㄋㄢˊ ㄕㄥ ㄍㄣ ㄋㄩˇ ㄕㄥ ㄧˊ ㄧㄤˋ ㄉㄨㄛ ㄇㄚ˙？', py: 'Nán shēng gēn nyǔ shēng yí yàng duō ma?', pt: 'Há tantos garotos quanto garotas?' },
+          { speaker: '乙 (B)', tc: '差不多一樣多。', zy: 'ㄔㄚˋ ㄅㄨˋ ㄉㄨㄛ ㄧˊ ㄧㄤˋ ㄉㄨㄛ。', py: 'Chà bù duō yí yàng duō.', pt: 'Quase a mesma quantidade.' },
+          { speaker: '甲 (A)', tc: '男生用功還是女生用功？', zy: 'ㄋㄢˊ ㄕㄥ ㄩㄥˋ ㄍㄨㄥ ㄏㄞˊ ㄕˋ ㄋㄩˇ ㄕㄥ ㄩㄥˋ ㄍㄨㄥ？', py: 'Nán shēng yòng gōng hái shì nyǔ shēng yòng gōng?', pt: 'Quem estuda mais, meninos ou meninas?' },
+          { speaker: '乙 (B)', tc: '他們都很用功。', zy: 'ㄊㄚ ㄇㄣ˙ ㄉㄡ ㄏㄣˇ ㄩㄥˋ ㄍㄨㄥ。', py: 'Tā men dōu hěn yòng gōng.', pt: 'Todos eles estudam muito.' }
+        ],
+        vocab: [
+          { tc: '差不多', py: 'chà bù duō', zy: 'ㄔㄚˋ ㄅㄨˋ ㄉㄨㄛ', pt: 'Mais ou menos; quase igual', strokes: '10 + 4 + 6 traços', exTc: '這兩本書差不多。', exPt: 'Estes dois livros são quase iguais.' },
+          { tc: '聰明', py: 'cōng míng', zy: 'ㄘㄨㄥ ㄇㄧㄥˊ', pt: 'Inteligente, esperto', strokes: '17 + 8 traços', exTc: '那個孩子真聰明。', exPt: 'Aquela criança é muito esperta.' },
+          { tc: '用功', py: 'yòng gōng', zy: 'ㄩㄥˋ ㄍㄨㄥ', pt: 'Estudioso, esforçado', strokes: '5 + 5 traços', exTc: '我的學生很用功。', exPt: 'Meus alunos são esforçados.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '這所學校比我們學校大吧？', py: 'Zhè suǒ xué xiào bǐ wǒ men xué xiào dà ba?', pt: 'Esta escola é maior que a nossa, não é?' },
+          { speaker: '乙 (B)', tc: '差不多一樣大。', py: 'Chà bù duō yí yàng dà.', pt: 'São quase do mesmo tamanho.' }
+        ],
+        quiz: [
+          { q: 'O que expressa "差不多 (chà bù duō)"?', opts: ['Muito longe', 'Quase igual / mais ou menos', 'Muito caro'], ans: 1 }
+        ]
+      },
+      {
+        id: 9,
+        numZh: '第九課',
+        titleTc: '介紹',
+        pinyin: 'jiè shào',
+        titlePt: 'Apresentações',
+        sceneType: 'street_chat',
+        dialogue: [
+          { speaker: '甲 (Lin)', tc: '請問貴姓？', zy: 'ㄑㄧㄥˇ ㄨㄣˋ ㄍㄨㄟˋ ㄒㄧㄥˋ？', py: 'Qǐng wèn gùi xìng?', pt: 'Permita-me perguntar seu sobrenome?' },
+          { speaker: '乙 (Wang)', tc: '我姓王，叫世平。', zy: 'ㄨㄛˇ ㄒㄧㄥˋ ㄨㄤˊ，ㄐㄧㄠˋ ㄕˋ ㄆㄧㄥˊ。', py: 'Wǒ xìng Wáng, jiào Shì píng.', pt: 'Meu sobrenome é Wang, chamo-me Shi-ping.' },
+          { speaker: '乙 (Wang)', tc: '來，我給你們介紹介紹。李太太，這位是林先生。', zy: 'ㄌㄞˊ，ㄨㄛˇ ㄍㄟˇ ㄋㄧˇ ㄇㄣ˙ ㄐㄧㄝˋ ㄕㄠˋ ㄐㄧㄝˋ ㄕㄠˋ。', py: 'Lái, wǒ gěi nǐ men jiè shào jiè shào. Lǐ tài tai, zhè wèi shì Lín xiān shēng.', pt: 'Venham, deixe-me apresentá-los. Sra. Li, este é o Sr. Lin.' },
+          { speaker: '丙 (Sra. Li)', tc: '很高興認識你。', zy: 'ㄏㄣˇ ㄍㄠ ㄒㄧㄥˋ ㄖㄣˋ ㄕˋ ㄋㄧˇ。', py: 'Hěn gāo xìng rèn shì nǐ.', pt: 'Prazer em conhecê-lo.' }
+        ],
+        vocab: [
+          { tc: '請問', py: 'qǐng wèn', zy: 'ㄑㄧㄥˇ ㄨㄣˋ', pt: 'Com licença, posso perguntar?', strokes: '15 + 11 traços', exTc: '請問貴姓？', exPt: 'Qual é o seu sobrenome, por favor?' },
+          { tc: '介紹', py: 'jiè shào', zy: 'ㄐㄧㄝˋ ㄕㄠˋ', pt: 'Apresentar', strokes: '4 + 11 traços', exTc: '我介紹你們認識。', exPt: 'Deixe-me apresentá-los.' },
+          { tc: '高興', py: 'gāo xìng', zy: 'ㄍㄠ ㄒㄧㄥˋ', pt: 'Feliz, contente', strokes: '10 + 16 traços', exTc: '認識你真高興。', exPt: 'Muito prazer em conhecê-lo.' },
+          { tc: '認識', py: 'rèn shì', zy: 'ㄖㄣˋ ㄕˋ', pt: 'Conhecer', strokes: '14 + 19 traços', exTc: '我認識王老師。', exPt: 'Eu conheço o Prof. Wang.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '我是新來的學生。', py: 'Wǒ shì xīn lái de xué shēng.', pt: 'Sou um aluno novo.' },
+          { speaker: '乙 (B)', tc: '認識你們我真高興。', py: 'Rèn shì nǐ men wǒ zhēn gāo xìng.', pt: 'É um verdadeiro prazer conhecê-los.' }
+        ],
+        quiz: [
+          { q: 'Como se diz "Prazer em conhecê-lo" em chinês?', opts: ['對不起 (dùi bù qǐ)', '很高興認識你 (hěn gāo xìng rèn shì nǐ)', '沒關係 (méi guān xì)'], ans: 1 }
+        ]
+      },
+      {
+        id: 10,
+        numZh: '第十課',
+        titleTc: '學了多久？',
+        pinyin: 'xué le duō jiǔ?',
+        titlePt: 'Por quanto tempo você estudou?',
+        sceneType: 'classroom',
+        dialogue: [
+          { speaker: '甲 (A)', tc: '你學中文多久了？', zy: 'ㄋㄧˇ ㄒㄩㄝˊ ㄓㄨㄥ ㄨㄣˊ ㄉㄨㄛ ㄐㄧㄡˇ ㄌㄜ˙？', py: 'Nǐ xué zhōng wén duō jiǔ le?', pt: 'Há quanto tempo você estuda chinês?' },
+          { speaker: '乙 (B)', tc: '我才學了兩個月。你學了多久了？', zy: 'ㄨㄛˇ ㄘㄞˊ ㄒㄩㄝˊ ㄌㄜ˙ ㄌㄧㄤˇ ㄍㄜ˙ ㄩㄝˋ。', py: 'Wǒ cái xué le liǎng ge yuè. Nǐ xué le duō jiǔ le?', pt: 'Apenas há dois meses. E você?' },
+          { speaker: '甲 (A)', tc: '我已經學了三年了。', zy: 'ㄨㄛˇ ㄧˇ ㄐㄧㄥ ㄒㄩㄝˊ ㄌㄜ˙ ㄙㄢ ㄋㄧㄢˊ ㄌㄜ˙。', py: 'Wǒ yǐ jīng xué le sān nián le.', pt: 'Eu já venho estudando há três anos.' },
+          { speaker: '丙 (C)', tc: '我還沒學呢！', zy: 'ㄨㄛˇ ㄏㄞˊ ㄇㄟˊ ㄒㄩㄝˊ ㄋㄜ˙！', py: 'Wǒ hái méi xué ne!', pt: 'Eu nem comecei ainda!' },
+          { speaker: '甲 (A)', tc: '沒關係，你可以到這裡來學。', zy: 'ㄇㄟˊ ㄍㄨㄢ ㄒㄧˋ，ㄋㄧˇ ㄎㄜˇ ㄧˇ ㄉㄠˋ ㄓㄜˋ ㄌㄧˇ ㄌㄞˊ ㄒㄩㄝˊ。', py: 'Méi guān xì, nǐ kě yǐ dào zhè lǐ lái xué.', pt: 'Não tem problema, você pode vir aqui para aprender.' }
+        ],
+        vocab: [
+          { tc: '多久', py: 'duō jiǔ', zy: 'ㄉㄨㄛ ㄐㄧㄡˇ', pt: 'Quanto tempo?', strokes: '6 + 3 traços', exTc: '你們認識多久了？', exPt: 'Há quanto tempo vocês se conhecem?' },
+          { tc: '已經', py: 'yǐ jīng', zy: 'ㄧˇ ㄐㄧㄥ', pt: 'Já', strokes: '3 + 13 traços', exTc: '我已經學了一年了。', exPt: 'Eu já estudei por um ano.' },
+          { tc: '沒關係', py: 'méi guān xì', zy: 'ㄇㄟˊ ㄍㄨㄢ ㄒㄧˋ', pt: 'Não tem problema / de nada', strokes: '7 + 19 + 9 traços', exTc: '沒關係，你可以來學。', exPt: 'Tudo bem, você pode vir estudar.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '我還沒學寫字呢。', py: 'Wǒ hái méi xué xiě zì ne.', pt: 'Eu ainda não aprendi a escrever ideogramas.' },
+          { speaker: '乙 (B)', tc: '沒關係，李先生可以教我們。', py: 'Méi guān xì, Lǐ xiān shēng kě yǐ jiāo wǒ men.', pt: 'Sem problemas, o Sr. Li pode nos ensinar.' }
+        ],
+        quiz: [
+          { q: 'O que significa "沒關係 (méi guān xì)"?', opts: ['Muito ocupado', 'Não tem problema / não importa', 'Três anos'], ans: 1 }
+        ]
+      },
+      {
+        id: 14,
+        numZh: '第十四課',
+        titleTc: '隨你的方便',
+        pinyin: 'súi nǐ de fāng biàn',
+        titlePt: 'De acordo com a sua conveniência',
+        sceneType: 'cafe_table',
+        dialogue: [
+          { speaker: '甲 (A)', tc: '昨天商量了上課的時間，還沒商量上課的地方。', zy: 'ㄗㄨㄛˊ ㄊㄧㄢ ㄕㄤ ㄌㄧㄤˊ ㄌㄜ˙ ㄕㄤˋ ㄎㄜˋ ㄉㄜ˙ ㄕˊ ㄐㄧㄢ。', py: 'Zuó tiān shāng liáng le shàng kè de shí jiān, hái méi shāng liáng shàng kè de dì fāng.', pt: 'Ontem combinamos o horário da aula, mas ainda não combinamos o local.' },
+          { speaker: '乙 (B)', tc: '沒關係，那裡都可以。', zy: 'ㄇㄟˊ ㄍㄨㄢ ㄒㄧˋ，ㄋㄚˇ ㄌㄧˇ ㄉㄡ ㄎㄜˇ ㄧˇ。', py: 'Méi guān xì, nǎ lǐ dōu kě yǐ.', pt: 'Para mim tanto faz, pode ser em qualquer lugar.' },
+          { speaker: '甲 (A)', tc: '你是老師，一定得隨你的方便。', zy: 'ㄋㄧˇ ㄕˋ ㄌㄠˇ ㄕ，ㄧˊ ㄉㄧㄥˋ ㄉㄟˇ ㄙㄨㄟˊ ㄋㄧˇ ㄉㄜ˙ ㄈㄤ ㄅㄧㄢˋ。', py: 'Nǐ shì lǎo shī, yí dìng děi súi nǐ de fāng biàn.', pt: 'Você é o professor, deve ser de acordo com a sua conveniência.' },
+          { speaker: '乙 (B)', tc: '到我家來上課，你方便嗎？', zy: 'ㄉㄠˋ ㄨㄛˇ ㄐㄧㄚ ㄌㄞˊ ㄕㄤˋ ㄎㄜˋ，ㄋㄧˇ ㄈㄤ ㄅㄧㄢˋ ㄇㄚ˙？', py: 'Dào wǒ jiā lái shàng kè, nǐ fāng biàn ma?', pt: 'Tudo bem para você se for na minha casa?' }
+        ],
+        vocab: [
+          { tc: '商量', py: 'shāng liáng', zy: 'ㄕㄤ ㄌㄧㄤˊ', pt: 'Discutir, combinar', strokes: '11 + 12 traços', exTc: '我想跟你商量一件事。', exPt: 'Quero combinar um assunto com você.' },
+          { tc: '地方', py: 'dì fāng', zy: 'ㄉㄧˋ ㄈㄤ', pt: 'Lugar, local', strokes: '6 + 4 traços', exTc: '這個地方很大。', exPt: 'Este lugar é grande.' },
+          { tc: '方便', py: 'fāng biàn', zy: 'ㄈㄤ ㄅㄧㄢˋ', pt: 'Conveniente, prático', strokes: '4 + 9 traços', exTc: '隨你的方便。', exPt: 'Conforme sua conveniência.' },
+          { tc: '再見', py: 'zài jiàn', zy: 'ㄗㄞˋ ㄐㄧㄢˋ', pt: 'Até logo, tchau', strokes: '6 + 7 traços', exTc: '好的，再見。', exPt: 'Está bem, até logo.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '我們什麼時候上課？', py: 'Wǒ men shé me shí hòu shàng kè?', pt: 'Quando teremos aula?' },
+          { speaker: '乙 (B)', tc: '隨便你，我都方便。', py: 'Súi biàn nǐ, wǒ dōu fāng biàn.', pt: 'Você escolhe, qualquer hora é boa para mim.' }
+        ],
+        quiz: [
+          { q: 'Como se diz "Até logo" em mandarim?', opts: ['請問 (qǐng wèn)', '再見 (zài jiàn)', '商量 (shāng liáng)'], ans: 1 }
+        ]
+      },
+      {
+        id: 17,
+        numZh: '第十七課',
+        titleTc: '多少錢一枝？',
+        pinyin: 'duō shǎo qián yì zhī?',
+        titlePt: 'Quanto custa cada um?',
+        sceneType: 'calligraphy_desk',
+        dialogue: [
+          { speaker: '甲 (Cliente)', tc: '請問，毛筆一枝多少錢？', zy: 'ㄑㄧㄥˇ ㄨㄣˋ，ㄇㄠˊ ㄅㄧˇ ㄧˋ ㄓ ㄉㄨㄛ ㄕㄠˇ ㄑㄧㄢˊ？', py: 'Qǐng wèn, máo bǐ yì zhī duō shǎo qián?', pt: 'Com licença, quanto custa cada pincel?' },
+          { speaker: '乙 (Vendedor)', tc: '這種筆一枝五百塊。', zy: 'ㄓㄜˋ ㄓㄨㄥˇ ㄅㄧˇ ㄧˋ ㄓ ㄨˇ ㄅㄞˇ ㄎㄨㄞˋ。', py: 'Zhè zhǒng bǐ yì zhī wǔ bǎi kuài.', pt: 'Este tipo de pincel custa $500 cada.' },
+          { speaker: '甲 (Cliente)', tc: '五百塊？太貴了。', zy: 'ㄨˇ ㄅㄞˇ ㄎㄨㄞˋ？ㄊㄞˋ ㄍㄨㄟˋ ㄌㄜ˙。', py: 'Wǔ bǎi kuài? Tài gùi le.', pt: '$500? Está muito caro.' },
+          { speaker: '乙 (Vendedor)', tc: '我們也有便宜的，一百五十塊一枝。', zy: 'ㄨㄛˇ ㄇㄣ˙ ㄧㄝˇ ㄧㄡˇ ㄆㄧㄢˊ ㄧˊ ㄉㄜ˙。', py: 'Wǒ men yě yǒu pián yí de, yì bǎi wǔ shí kuài yì zhī.', pt: 'Temos mais baratos também, $150 cada.' },
+          { speaker: '甲 (Cliente)', tc: '那麼我買兩枝。', zy: 'ㄋㄚˋ ㄇㄜ˙ ㄨㄛˇ ㄇㄞˇ ㄌㄧㄤˇ ㄓ。', py: 'Nà me wǒ mǎi liǎng zhī.', pt: 'Então comprarei dois.' }
+        ],
+        vocab: [
+          { tc: '多少錢', py: 'duō shǎo qián', zy: 'ㄉㄨㄛ ㄕㄠˇ ㄑㄧㄢˊ', pt: 'Quanto custa?', strokes: '6 + 4 + 16 traços', exTc: '這本書多少錢？', exPt: 'Quanto custa este livro?' },
+          { tc: '貴', py: 'gùi', zy: 'ㄍㄨㄟˋ', pt: 'Caro', strokes: '12 traços', exTc: '這本書很貴。', exPt: 'Este livro é muito caro.' },
+          { tc: '便宜', py: 'pián yí', zy: 'ㄆㄧㄢˊ ㄧˊ', pt: 'Barato', strokes: '9 + 8 traços', exTc: '便宜一點好嗎？', exPt: 'Pode fazer um pouco mais barato?' },
+          { tc: '找錢', py: 'zhǎo qián', zy: 'ㄓㄠˇ ㄑㄧㄢˊ', pt: 'Dar o troco', strokes: '7 + 16 traços', exTc: '找你兩百塊。', exPt: 'Aqui estão $200 de troco.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '你一共用了多少錢？', py: 'Nǐ yí gòng yòng le duō shǎo qián?', pt: 'Quanto você gastou no total?' },
+          { speaker: '乙 (B)', tc: '一共用了三百二十塊。', py: 'Yí gòng yòng le sān bǎi èr shí kuài.', pt: 'Gastei $320 no total.' }
+        ],
+        quiz: [
+          { q: 'Qual é o antônimo de "貴 (caro)"?', opts: ['便宜 (pián yí - barato)', '零錢 (líng qián - trocado)', '一共 (yí gòng - total)'], ans: 0 }
+        ]
+      },
+      {
+        id: 21,
+        numZh: '第二十一課',
+        titleTc: '打電話',
+        pinyin: 'dǎ diàn huà',
+        titlePt: 'Dar um telefonema',
+        sceneType: 'phone_call',
+        dialogue: [
+          { speaker: '李小姐 (Srta. Li)', tc: '請問王先生在嗎？', zy: 'ㄑㄧㄥˇ ㄨㄣˋ ㄨㄤˊ ㄒㄧㄢ ㄕㄥ ㄗㄞˋ ㄇㄚ˙？', py: 'Qǐng wèn Wáng xiān shēng zài ma?', pt: 'Por favor, o Sr. Wang está?' },
+          { speaker: '王先生 (Sr. Wang)', tc: '喂，我是王世平。', zy: 'ㄨㄟˋ，ㄨㄛˇ ㄕˋ ㄨㄤˊ ㄕˋ ㄆㄧㄥˊ。', py: 'Wèi, wǒ shì Wáng Shì píng.', pt: 'Alô, aqui é Wang Shi-ping.' },
+          { speaker: '李小姐 (Srta. Li)', tc: '你知道老闆的電話號碼嗎？', zy: 'ㄋㄧˇ ㄓ ㄉㄠˋ ㄌㄠˇ ㄅㄢˇ ㄉㄜ˙ ㄉㄧㄢˋ ㄏㄨㄚˋ ㄏㄠˋ ㄇㄚˇ ㄇㄚ˙？', py: 'Nǐ zhī dào lǎo bǎn de diàn huà hào mǎ ma?', pt: 'Você sabe o número de telefone do chefe?' },
+          { speaker: '王先生 (Sr. Wang)', tc: '他的電話號碼是3648921。', zy: 'ㄊㄚ ㄉㄜ˙ ㄉㄧㄢˋ ㄏㄨㄚˋ ㄏㄠˋ ㄇㄚˇ ㄕˋ...', py: 'Tā de diàn huà hào mǎ shì sān lìu sì bā jiǔ èr yī.', pt: 'O número do telefone dele é 3648921.' }
+        ],
+        vocab: [
+          { tc: '打電話', py: 'dǎ diàn huà', zy: 'ㄉㄚˇ ㄉㄧㄢˋ ㄏㄨㄚˋ', pt: 'Telefonar, ligar', strokes: '5 + 13 + 13 traços', exTc: '我想打電話給老闆。', exPt: 'Quero ligar para o chefe.' },
+          { tc: '電話號碼', py: 'diàn huà hào mǎ', zy: 'ㄉㄧㄢˋ ㄏㄨㄚˋ ㄏㄠˋ ㄇㄚˇ', pt: 'Número de telefone', strokes: '13+13+13+15', exTc: '你的電話號碼是幾號？', exPt: 'Qual é o seu telefone?' },
+          { tc: '朋友', py: 'péng yǒu', zy: 'ㄆㄥˊ ㄧㄡˇ', pt: 'Amigo(a)', strokes: '8 + 4 traços', exTc: '他是我的好朋友。', exPt: 'Ele é meu bom amigo.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '你要給誰打電話？', py: 'Nǐ yào gěi shéi dǎ diàn huà?', pt: 'Para quem você quer telefonar?' },
+          { speaker: '乙 (B)', tc: '我要給老闆打電話。', py: 'Wǒ yào gěi lǎo bǎn dǎ diàn huà.', pt: 'Quero telefonar para o patrão.' }
+        ],
+        quiz: [
+          { q: 'Como se diz "Número de telefone"?', opts: ['電話號碼 (diàn huà hào mǎ)', '洗手間 (xǐ shǒu jiān)', '百貨公司 (bǎi huò gōng sī)'], ans: 0 }
+        ]
+      },
+      {
+        id: 24,
+        numZh: '第二十四課',
+        titleTc: '我家有六口人',
+        pinyin: 'wǒ jiā yǒu lìu kǒu rén',
+        titlePt: 'Há seis pessoas na minha família',
+        sceneType: 'family_home',
+        dialogue: [
+          { speaker: '甲 (A)', tc: '你和你的家人住在一起嗎？', zy: 'ㄋㄧˇ ㄏㄢˋ ㄋㄧˇ ㄉㄜ˙ ㄐㄧㄚ ㄖㄣˊ ㄓㄨˋ ㄗㄞˋ ㄧˋ ㄑㄧˇ ㄇㄚ˙？', py: 'Nǐ hàn nǐ de jiā rén zhù zài yì qǐ ma?', pt: 'Você mora com sua família?' },
+          { speaker: '乙 (B)', tc: '是的，我和爸爸、媽媽、哥哥、姊姊住在一起。', zy: 'ㄕˋ ㄉㄜ˙，ㄨㄛˇ ㄏㄢˋ ㄅㄚˋ ㄅㄚ˙、ㄇㄚ ㄇㄚ˙...', py: 'Shì de, wǒ hàn bà ba, mā ma, gē ge, jiě jie zhù zài yì qǐ.', pt: 'Sim, moro com meu pai, mãe, irmão mais velho e irmã mais velha.' },
+          { speaker: '甲 (A)', tc: '我家有六口人，我很想念他們。', zy: 'ㄨㄛˇ ㄐㄧㄚ ㄧㄡˇ ㄌㄧㄡˋ ㄎㄡˇ ㄖㄣˊ，ㄨㄛˇ ㄏㄣˇ ㄒㄧㄤˇ ㄋㄧㄢˋ ㄊㄚ ㄇㄣ˙。', py: 'Wǒ jiā yǒu lìu kǒu rén, wǒ hěn xiǎng niàn tā men.', pt: 'Há seis pessoas na minha família, sinto muita saudade deles.' }
+        ],
+        vocab: [
+          { tc: '爸爸 / 媽媽', py: 'bà ba / mā ma', zy: 'ㄅㄚˋ ㄅㄚ˙ / ㄇㄚ ㄇㄚ˙', pt: 'Papai / Mamãe', strokes: '8 / 13 traços', exTc: '我跟父母親住在一起。', exPt: 'Moro com meus pais.' },
+          { tc: '哥哥 / 姊姊', py: 'gē ge / jiě jie', zy: 'ㄍㄜ ㄍㄜ˙ / ㄐㄧㄝˇ ㄐㄧㄝ˙', pt: 'Irmão mais velho / Irmã mais velha', strokes: '10 / 8 traços', exTc: '我有哥哥和姊姊。', exPt: 'Tenho irmão e irmã mais velhos.' },
+          { tc: '想念', py: 'xiǎng niàn', zy: 'ㄒㄧㄤˇ ㄋㄧㄢˋ', pt: 'Sentir saudade', strokes: '13 + 8 traços', exTc: '我很想念我的家人。', exPt: 'Sinto muita saudade da minha família.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '你們家有幾口人？', py: 'Nǐ men jiā yǒu jǐ kǒu rén?', pt: 'Quantas pessoas há na sua família?' },
+          { speaker: '乙 (B)', tc: '我們家有六口人。', py: 'Wǒ men jiā yǒu lìu kǒu rén.', pt: 'Há seis pessoas na nossa família.' }
+        ],
+        quiz: [
+          { q: 'Qual classificador é usado para contar membros da família (人)?', opts: ['口 (kǒu)', '枝 (zhī)', '雙 (shuāng)'], ans: 0 }
+        ]
+      },
+      {
+        id: 27,
+        numZh: '第二十七課',
+        titleTc: '怎麼走？',
+        pinyin: 'zěn me zǒu?',
+        titlePt: 'Como eu chego até lá?',
+        sceneType: 'city_directions',
+        dialogue: [
+          { speaker: '甲 (Pedestre)', tc: '先生，請問到第一銀行怎麼走？', zy: 'ㄒㄧㄢ ㄕㄥ，ㄑㄧㄥˇ ㄨㄣˋ ㄉㄠˋ ㄉㄧˋ ㄧ ㄧㄣˊ ㄏㄤˊ ㄗㄣˇ ㄇㄜ˙ ㄗㄡˇ？', py: 'Xiān shēng, qǐng wèn dào dì yī yín háng zěn me zǒu?', pt: 'Senhor, como posso chegar ao Primeiro Banco?' },
+          { speaker: '乙 (Morador)', tc: '你先向右走，到十字路口左轉，然後再一直走。', zy: 'ㄋㄧˇ ㄒㄧㄢ ㄒㄧㄤˋ ㄧㄡˋ ㄗㄡˇ，ㄉㄠˋ ㄕˊ ㄗˋ ㄌㄨˋ ㄎㄡˇ ㄗㄨㄛˇ ㄓㄨㄢˇ。', py: 'Nǐ xiān xiàng yòu zǒu, dào shí zì lù kǒu zuǒ zhuǎn, rán hòu zài yì zhí zǒu.', pt: 'Vire primeiro à direita, no cruzamento vire à esquerda e siga reto.' },
+          { speaker: '乙 (Morador)', tc: '過兩個紅綠燈就到中山北路了。', zy: 'ㄍㄨㄛˋ ㄌㄧㄤˇ ㄍㄜ˙ ㄏㄨㄥˊ ㄌㄩˋ ㄉㄥ ㄐㄧㄡˋ ㄉㄠˋ ㄓㄨㄥ ㄕㄢ ㄅㄟˇ ㄌㄨˋ ㄌㄜ˙。', py: 'Guò liǎng ge hóng lyù dēng jiù dào zhōng shān běi lù le.', pt: 'Passando dois semáforos você já estará na Rua Zhong-shan Norte.' }
+        ],
+        vocab: [
+          { tc: '銀行', py: 'yín háng', zy: 'ㄧㄣˊ ㄏㄤˊ', pt: 'Banco', strokes: '14 + 6 traços', exTc: '你到銀行去做什麼？', exPt: 'O que você vai fazer no banco?' },
+          { tc: '左轉 / 右轉', py: 'zuǒ zhuǎn / yòu zhuǎn', zy: 'ㄗㄨㄛˇ ㄓㄨㄢˇ / ㄧㄡˋ ㄓㄨㄢˇ', pt: 'Virar à esquerda / direita', strokes: '5 / 5 traços', exTc: '到十字路口左轉。', exPt: 'Vire à esquerda no cruzamento.' },
+          { tc: '紅綠燈', py: 'hóng lyù dēng', zy: 'ㄏㄨㄥˊ ㄌㄩˋ ㄉㄥ', pt: 'Semáforo (farol)', strokes: '9+14+16', exTc: '過馬路要留意紅綠燈。', exPt: 'Preste atenção ao semáforo ao atravessar.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '請問遠東百貨公司在哪裡？', py: 'Qǐng wèn Yuǎn dōng bǎi huò gōng sī zài nǎ lǐ?', pt: 'Onde fica a Loja de Departamentos Extremo Oriente?' },
+          { speaker: '乙 (B)', tc: '向前一直走，過馬路就到了。', py: 'Xiàng qián yì zhí zǒu, guò mǎ lù jiù dào le.', pt: 'Siga reto e atravesse a rua que já chegou.' }
+        ],
+        quiz: [
+          { q: 'O que significa "紅綠燈 (hóng lyù dēng)"?', opts: ['Cruzamento', 'Semáforo', 'Passagem subterrânea'], ans: 1 }
+        ]
+      },
+      {
+        id: 30,
+        numZh: '第三十課',
+        titleTc: '孩子多大了？',
+        pinyin: 'hái zi duó dà le?',
+        titlePt: 'Quantos anos têm os seus filhos?',
+        sceneType: 'family_home',
+        dialogue: [
+          { speaker: '甲 (A)', tc: '李先生結婚了沒有？', zy: 'ㄌㄧˇ ㄒㄧㄢ ㄕㄥ ㄐㄧㄝˊ ㄏㄨㄣ ㄌㄜ˙ ㄇㄟˊ ㄧㄡˇ？', py: 'Lǐ xiān shēng jié hūn le méi yǒu?', pt: 'O Sr. Li já se casou?' },
+          { speaker: '乙 (B)', tc: '早結婚了，兒子十三歲了，女兒才五歲。', zy: 'ㄗㄠˇ ㄐㄧㄝˊ ㄏㄨㄣ ㄌㄜ˙，ㄦˊ ㄗ˙ ㄕˊ ㄙㄢ ㄙㄨㄟˋ ㄌㄜ˙。', py: 'Zǎo jié hūn le, ér zi shí sān sùi le, nyǔ ér cái wǔ sùi.', pt: 'Já casou faz tempo, o filho tem 13 anos e a filha apenas 5.' },
+          { speaker: '乙 (B)', tc: '長得很像他太太，眼睛大大的，頭髮長長的。', zy: 'ㄓㄤˇ ㄉㄜ˙ ㄏㄣˇ ㄒㄧㄤˋ ㄊㄚ ㄊㄞˋ ㄊㄞ˙。', py: 'Zhǎng de hěn xiàng tā tài tai, yǎn jīng dà dà de, tóu fǎ cháng cháng de.', pt: 'Parece muito com a mãe, olhos grandes e cabelos compridos.' },
+          { speaker: '甲 (A)', tc: '一定很漂亮，那才更可愛呢！', zy: 'ㄧˊ ㄉㄧㄥˋ ㄏㄣˇ ㄆㄧㄠˋ ㄌㄧㄤˋ，ㄋㄚˋ ㄘㄞˊ ㄍㄥˋ ㄎㄜˇ ㄞˋ ㄋㄜ˙！', py: 'Yí dìng hěn piào liàng, nà cái gèng kě ài ne!', pt: 'Deve ser muito bonita, assim fica ainda mais meiga!' }
+        ],
+        vocab: [
+          { tc: '結婚', py: 'jié hūn', zy: 'ㄐㄧㄝˊ ㄏㄨㄣ', pt: 'Casar-se', strokes: '12 + 11 traços', exTc: '他結婚多久了？', exPt: 'Há quanto tempo ele se casou?' },
+          { tc: '眼睛', py: 'yǎn jīng', zy: 'ㄧㄢˇ ㄐㄧㄥ', pt: 'Olhos', strokes: '11 + 13 traços', exTc: '她的眼睛很大。', exPt: 'Os olhos dela são grandes.' },
+          { tc: '漂亮', py: 'piào liàng', zy: 'ㄆㄧㄠˋ ㄌㄧㄤˋ', pt: 'Bonito(a), lindo(a)', strokes: '14 + 9 traços', exTc: '長頭髮很漂亮。', exPt: 'Cabelos compridos são muito bonitos.' },
+          { tc: '可愛', py: 'kě ài', zy: 'ㄎㄜˇ ㄞˋ', pt: 'Meigo(a), adorável', strokes: '5 + 13 traços', exTc: '他笑起來很可愛。', exPt: 'Quando ele sorri fica muito adorável.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: '小王有女朋友了！', py: 'Xiǎo Wáng yǒu nyǔ péng yǒu le!', pt: 'O pequeno Wang já tem namorada!' },
+          { speaker: '乙 (B)', tc: '長得很漂亮，一定很可愛。', py: 'Zhǎng de hěn piào liàng, yí dìng hěn kě ài.', pt: 'É muito bonita, deve ser adorável.' }
+        ],
+        quiz: [
+          { q: 'Como se diz "Bonita" em mandarim?', opts: ['漂亮 (piào liàng)', '結婚 (jié hūn)', '頭髮 (tóu fǎ)'], ans: 0 }
+        ]
+      }
+    ];
+
+    // Full 30-Lesson Index Metadata from the Textbook Table of Contents
+    const FULL_INDEX = [
+      { id: 1, tc: '您早', py: 'nín zǎo', pt: 'Bom dia' },
+      { id: 2, tc: '您好嗎？', py: 'nín hǎo ma?', pt: 'Como vai você?' },
+      { id: 3, tc: '這是什麼？', py: 'zhè shì shé me?', pt: 'O que é isso?' },
+      { id: 4, tc: '你到那裡去？', py: 'nǐ dào nǎ lǐ qù?', pt: 'Para onde você vai?' },
+      { id: 5, tc: '誰是老師？', py: 'shéi shì lǎo shī?', pt: 'Quem é o professor?' },
+      { id: 6, tc: '幾個學生？', py: 'jǐ ge xué shēng?', pt: 'Quantos alunos?' },
+      { id: 7, tc: '學校真大', py: 'xué xiào zhēn dà', pt: 'A escola é realmente grande' },
+      { id: 8, tc: '差不多', py: 'chà bù duō', pt: 'Quase igual' },
+      { id: 9, tc: '介紹', py: 'jiè shào', pt: 'Apresentações' },
+      { id: 10, tc: '學了多久？', py: 'xué le duō jiǔ?', pt: 'Por quanto tempo estudou?' },
+      { id: 11, tc: '一星期幾次？', py: 'yì xīng qí jǐ cì?', pt: 'Quantas vezes por semana?' },
+      { id: 12, tc: '唱華語歌', py: 'chàng huá yǔ gē', pt: 'Cante músicas chinesas' },
+      { id: 13, tc: '後天幾號？', py: 'hòu tiān jǐ hào?', pt: 'Depois de amanhã será que dia?' },
+      { id: 14, tc: '隨你的方便', py: 'súi nǐ de fāng biàn', pt: 'De acordo com a conveniência' },
+      { id: 15, tc: '你喜歡畫畫嗎？', py: 'nǐ xǐ huān huà huà ma?', pt: 'Você gosta de desenhar?' },
+      { id: 16, tc: '到那裡去買？', py: 'dào nǎ lǐ qù mǎi?', pt: 'Onde podemos comprá-los?' },
+      { id: 17, tc: '多少錢一枝？', py: 'duō shǎo qián yì zhī?', pt: 'Quanto custa cada um?' },
+      { id: 18, tc: '來不及了', py: 'lái bù jí le', pt: 'Não dá mais tempo' },
+      { id: 19, tc: '讓你們久等了', py: 'ràng nǐ men jiǔ děng le', pt: 'Desculpe por deixá-los esperando' },
+      { id: 20, tc: '試試看', py: 'shì shì kàn', pt: 'Tente por favor' },
+      { id: 21, tc: '打電話', py: 'dǎ diàn huà', pt: 'Dar um telefonema' },
+      { id: 22, tc: '等他回話', py: 'děng tā húi huà', pt: 'Esperando retorno da ligação' },
+      { id: 23, tc: '怎麼打不通呢？', py: 'zěn me dǎ bù tōng ne?', pt: 'Por que não completa a ligação?' },
+      { id: 24, tc: '我家有六口人', py: 'wǒ jiā yǒu lìu kǒu rén', pt: 'Há seis pessoas na família' },
+      { id: 25, tc: '到我家來玩', py: 'dào wǒ jiā lái wán', pt: 'Venha à minha casa' },
+      { id: 26, tc: '迷路', py: 'mí lù', pt: 'Estar perdido' },
+      { id: 27, tc: '怎麼走？', py: 'zěn me zǒu?', pt: 'Como eu chego até lá?' },
+      { id: 28, tc: '買衣服', py: 'mǎi yī fú', pt: 'Comprando roupas' },
+      { id: 29, tc: '到海邊去', py: 'dào hǎi biān qù', pt: 'Indo para a praia' },
+      { id: 30, tc: '孩子多大了？', py: 'hái zi duó dà le?', pt: 'Quantos anos têm seus filhos?' }
+    ];
+
+    // Generate clean structured fallback lessons for any index item not explicitly expanded above
+    function getLessonById(id) {
+      const found = LESSONS_DATA.find(l => l.id === id);
+      if (found) return found;
+      const meta = FULL_INDEX.find(m => m.id === id) || FULL_INDEX[0];
+      return {
+        id: meta.id,
+        numZh: `第${meta.id}課`,
+        titleTc: meta.tc,
+        pinyin: meta.py,
+        titlePt: meta.pt,
+        sceneType: 'classroom',
+        dialogue: [
+          { speaker: '老師 (Professor)', tc: `今天我們學「${meta.tc}」。`, zy: 'ㄐㄧㄣ ㄊㄧㄢ ㄨㄛˇ ㄇㄣ˙ ㄒㄩㄝˊ...', py: `Jīn tiān wǒ men xué "${meta.py}".`, pt: `Hoje nós estudamos "${meta.pt}".` },
+          { speaker: '學生 (Aluno)', tc: '老師，這句話是什麼意思？', zy: 'ㄌㄠˇ ㄕ，ㄓㄜˋ ㄐㄩˋ ㄏㄨㄚˋ ㄕˋ ㄕㄜˊ ㄇㄜ˙ ㄧˋ ㄙ˙？', py: 'Lǎo shī, zhè jù huà shì shé me yì si?', pt: 'Professor, o que significa esta frase?' },
+          { speaker: '老師 (Professor)', tc: `「${meta.tc}」的意思是「${meta.pt}」。`, zy: 'ㄉㄜ˙ ㄧˋ ㄙ˙ ㄕˋ...', py: `"${meta.py}" de yì si shì "${meta.pt}".`, pt: `Significa "${meta.pt}".` },
+          { speaker: '學生 (Aluno)', tc: '我明白了，謝謝老師！', zy: 'ㄨㄛˇ ㄇㄧㄥˊ ㄅㄞˊ ㄌㄜ˙，ㄒㄧㄝˋ ㄒㄧㄝ˙ ㄌㄠˇ ㄕ！', py: 'Wǒ míng bái le, xiè xie lǎo shī!', pt: 'Eu entendi, obrigado professor!' }
+        ],
+        vocab: [
+          { tc: meta.tc.replace(/[？。！]/g, ''), py: meta.py, zy: '注音對照', pt: meta.pt, strokes: 'Ideogramas essenciais', exTc: `我們一起說：${meta.tc}`, exPt: `Vamos dizer juntos: ${meta.pt}` },
+          { tc: '明白', py: 'míng bái', zy: 'ㄇㄧㄥˊ ㄅㄞˊ', pt: 'Entender, compreender', strokes: '8 + 5 traços', exTc: '我明白你的意思。', exPt: 'Eu entendo o que você quer dizer.' }
+        ],
+        practice: [
+          { speaker: '甲 (A)', tc: `你會說「${meta.tc}」嗎？`, py: `Nǐ hùi shuō "${meta.py}" ma?`, pt: `Você sabe dizer "${meta.pt}"?` },
+          { speaker: '乙 (B)', tc: `會，我會說「${meta.tc}」。`, py: `Hùi, wǒ hùi shuō "${meta.py}".`, pt: `Sim, eu sei dizer "${meta.pt}".` }
+        ],
+        quiz: [
+          { q: `Qual é a tradução de "${meta.tc}"?`, opts: [meta.pt, 'Bom dia, Sr. Wang', 'Quanto custa cada um?'], ans: 0 }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    let state = {
+      currentLessonId: 1,
+      scriptMode: 'both', // 'both' | 'tc' | 'sc'
+      activeTab: 'leitura',
+      completedLessons: JSON.parse(localStorage.getItem('ocac_500_completed') || '[]'),
+      videoPlaying: false,
+      videoStep: 0,
+      videoTimer: null,
+      animFrame: 0,
+      revisionRevealed: false,
+      quizScore: 0
+    };
+
+    // =========================================================================
+    // 4. SPEECH SYNTHESIS (AUDIO ENGINE FOR MANDARIN & PORTUGUESE)
+    // =========================================================================
+    function speakText(text, lang = 'zh-TW', onEndCallback = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('Seu navegador não suporta síntese de voz.', '⚠️');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang;
+      utterance.rate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
+      if (onEndCallback) {
+        utterance.onend = onEndCallback;
+        utterance.onerror = onEndCallback;
+      }
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function speakCurrentVideoLine(mode) {
+      const lesson = getLessonById(state.currentLessonId);
+      const line = lesson.dialogue[state.videoStep] || lesson.dialogue[0];
+      if (mode === 'zh') {
+        speakText(line.tc, 'zh-TW');
+      } else {
+        speakText(line.pt, 'pt-BR');
+      }
+    }
+
+    function playFullDialogue() {
+      const lesson = getLessonById(state.currentLessonId);
+      let idx = 0;
+      showToast('Reproduzindo diálogo completo em Mandarim...', '🔊');
+
+      function playNext() {
+        if (idx >= lesson.dialogue.length) {
+          document.querySelectorAll('.dialogue-card').forEach(el => el.classList.remove('ring-2', 'ring-cinnabar', 'bg-amber-50/40'));
+          return;
+        }
+        state.videoStep = idx;
+        updateVideoSubtitles();
+        document.querySelectorAll('.dialogue-card').forEach((el, i) => {
+          if (i === idx) {
+            el.classList.add('ring-2', 'ring-cinnabar', 'bg-amber-50/40');
+            el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          } else {
+            el.classList.remove('ring-2', 'ring-cinnabar', 'bg-amber-50/40');
+          }
+        });
+        speakText(lesson.dialogue[idx].tc, 'zh-TW', () => {
+          idx++;
+          setTimeout(playNext, 450);
+        });
+      }
+      playNext();
+    }
+
+    // =========================================================================
+    // 5. ANIMATED ILLUSTRATED VIDEO THEATER (HTML5 CANVAS)
+    // =========================================================================
+    function initCanvas() {
+      const canvas = document.getElementById('video-canvas');
+      if (!canvas) return;
+      function resize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width * (window.devicePixelRatio || 1);
+        canvas.height = rect.height * (window.devicePixelRatio || 1);
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      function renderLoop() {
+        state.animFrame += 0.03;
+        drawLessonScene(canvas);
+        requestAnimationFrame(renderLoop);
+      }
+      renderLoop();
+    }
+
+    function drawLessonScene(canvas) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const dpr = window.devicePixelRatio || 1;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      const cw = w / dpr;
+      const ch = h / dpr;
+
+      const lesson = getLessonById(state.currentLessonId);
+      const t = state.animFrame;
+      const bob = state.videoPlaying ? Math.sin(t * 3) * 3 : Math.sin(t) * 1;
+
+      // Sky & Warm Watercolor Backdrop
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, ch);
+      skyGrad.addColorStop(0, '#DCEEF3');
+      skyGrad.addColorStop(0.65, '#F5EFE2');
+      skyGrad.addColorStop(1, '#E5D8C5');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Soft sun / lantern motif
+      ctx.fillStyle = 'rgba(200, 62, 59, 0.12)';
+      ctx.beginPath();
+      ctx.arc(cw * 0.82, ch * 0.22, 42 + Math.sin(t) * 2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ground
+      ctx.fillStyle = '#D7C8B2';
+      ctx.fillRect(0, ch * 0.62, cw, ch * 0.38);
+
+      // Scene-specific props
+      if (lesson.sceneType === 'morning_bike') {
+        // Traditional Doorway (inspired by Page 8 of the PDF)
+        ctx.fillStyle = '#7C6354';
+        ctx.fillRect(cw * 0.14, ch * 0.12, 110, ch * 0.52);
+        ctx.fillStyle = '#5C473B';
+        ctx.fillRect(cw * 0.16, ch * 0.16, 40, ch * 0.46);
+        ctx.fillRect(cw * 0.16 + 48, ch * 0.16, 40, ch * 0.46);
+
+        // Bicycle wheels
+        const bx = cw * 0.34;
+        const by = ch * 0.56;
+        ctx.strokeStyle = '#374151';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(bx - 28, by, 18, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx + 28, by, 18, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#9CA3AF';
+        ctx.beginPath(); ctx.moveTo(bx - 28, by); ctx.lineTo(bx, by - 18); ctx.lineTo(bx + 28, by); ctx.stroke();
+      } else if (lesson.sceneType === 'calligraphy_desk') {
+        // Wooden Table & Scroll
+        ctx.fillStyle = '#8B5A2B';
+        ctx.fillRect(cw * 0.25, ch * 0.48, cw * 0.5, 16);
+        ctx.fillStyle = '#FAF7F2';
+        ctx.fillRect(cw * 0.35, ch * 0.42, cw * 0.3, 12);
+      } else {
+        // Classroom / Blackboard
+        ctx.fillStyle = '#2E6F5E';
+        ctx.fillRect(cw * 0.25, ch * 0.1, cw * 0.5, ch * 0.34);
+        ctx.strokeStyle = '#8B5A2B';
+        ctx.lineWidth = 5;
+        ctx.strokeRect(cw * 0.25, ch * 0.1, cw * 0.5, ch * 0.34);
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        ctx.font = 'bold 18px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(lesson.titleTc, cw * 0.5, ch * 0.28);
+      }
+
+      // Draw Two Conversing Characters (Speaker A & Speaker B)
+      const activeIsA = state.videoStep % 2 === 0;
+      drawCharacter(ctx, cw * 0.36, ch * 0.36 + (activeIsA ? bob : 0), '#4A7C59', '#F3C69F', activeIsA, 'A');
+      drawCharacter(ctx, cw * 0.64, ch * 0.36 + (!activeIsA ? bob : 0), '#D9777F', '#F7D1B2', !activeIsA, 'B');
+
+      ctx.restore();
+    }
+
+    function drawCharacter(ctx, x, y, shirtColor, skinColor, isSpeaking, role) {
+      // Body
+      ctx.fillStyle = shirtColor;
+      ctx.beginPath();
+      ctx.roundRect(x - 18, y + 24, 36, 48, 10);
+      ctx.fill();
+
+      // Head
+      ctx.fillStyle = skinColor;
+      ctx.beginPath();
+      ctx.arc(x, y + 6, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair
+      ctx.fillStyle = '#1F2421';
+      ctx.beginPath();
+      ctx.arc(x, y + 2, 18, Math.PI, 0);
+      ctx.fill();
+
+      // Waving / Speaking Indicator Bubble
+      if (isSpeaking) {
+        ctx.fillStyle = '#C83E3B';
+        ctx.beginPath();
+        ctx.arc(x + (role === 'A' ? 26 : -26), y - 14, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('說', x + (role === 'A' ? 26 : -26), y - 10);
+      }
+    }
+
+    function updateVideoSubtitles() {
+      const lesson = getLessonById(state.currentLessonId);
+      const total = lesson.dialogue.length;
+      if (state.videoStep >= total) state.videoStep = 0;
+      if (state.videoStep < 0) state.videoStep = total - 1;
+
+      const line = lesson.dialogue[state.videoStep];
+      document.getElementById('video-speaker').textContent = line.speaker;
+      document.getElementById('video-sub-tc').textContent = line.tc;
+      document.getElementById('video-sub-sc').textContent = `简体: ${toSimplified(line.tc)}`;
+      document.getElementById('video-sub-py').textContent = line.py;
+      document.getElementById('video-sub-pt').textContent = `"${line.pt}"`;
+
+      document.getElementById('video-step-label').textContent = `${state.videoStep + 1} / ${total}`;
+      document.getElementById('video-progress-fill').style.width = `${((state.videoStep + 1) / total) * 100}%`;
+
+      // Respect script filter
+      document.getElementById('video-sub-tc').classList.toggle('hidden', state.scriptMode === 'sc');
+      document.getElementById('video-sub-sc').classList.toggle('hidden', state.scriptMode === 'tc');
+    }
+
+    function toggleVideoPlay() {
+      state.videoPlaying = !state.videoPlaying;
+      const icon = document.getElementById('video-play-icon');
+      if (state.videoPlaying) {
+        icon.innerHTML = '<path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zm7 0a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/>';
+        runVideoSequence();
+      } else {
+        icon.innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>';
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function runVideoSequence() {
+      if (!state.videoPlaying) return;
+      const lesson = getLessonById(state.currentLessonId);
+      updateVideoSubtitles();
+      const line = lesson.dialogue[state.videoStep];
+      speakText(line.tc, 'zh-TW', () => {
+        if (!state.videoPlaying) return;
+        setTimeout(() => {
+          if (!state.videoPlaying) return;
+          if (state.videoStep + 1 < lesson.dialogue.length) {
+            state.videoStep++;
+            runVideoSequence();
+          } else {
+            state.videoPlaying = false;
+            document.getElementById('video-play-icon').innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>';
+            showToast('Vídeo-aula concluída!', '🎬');
+          }
+        }, 600);
+      });
+    }
+
+    function stepVideoLine(delta) {
+      state.videoStep += delta;
+      updateVideoSubtitles();
+      if (state.videoPlaying) {
+        runVideoSequence();
+      } else {
+        speakCurrentVideoLine('zh');
+      }
+    }
+
+    function scrubVideo(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const ratio = (e.clientX - rect.left) / rect.width;
+      const lesson = getLessonById(state.currentLessonId);
+      state.videoStep = Math.min(lesson.dialogue.length - 1, Math.max(0, Math.floor(ratio * lesson.dialogue.length)));
+      updateVideoSubtitles();
+    }
+
+    // =========================================================================
+    // 6. UI RENDERING & NAVIGATION
+    // =========================================================================
+    function renderSidebar(filterText = '') {
+      const list = document.getElementById('lesson-list');
+      const query = filterText.trim().toLowerCase();
+      list.innerHTML = '';
+
+      FULL_INDEX.forEach(item => {
+        if (query && !item.tc.includes(query) && !item.pt.toLowerCase().includes(query) && !`lição ${item.id}`.includes(query)) {
+          return;
+        }
+        const isActive = item.id === state.currentLessonId;
+        const isDone = state.completedLessons.includes(item.id);
+        const btn = document.createElement('button');
+        btn.onclick = () => selectLesson(item.id);
+        btn.className = `w-full text-left px-3 py-2.5 rounded-xl flex items-center justify-between gap-2 transition text-xs ${
+          isActive
+            ? 'bg-cinnabar text-white font-bold shadow-sm'
+            : 'hover:bg-paperDark text-stone-700'
+        }`;
+        btn.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="opacity-75 font-mono">${String(item.id).padStart(2, '0')}.</span>
+              <span class="font-zh-tc text-sm truncate">${state.scriptMode === 'sc' ? toSimplified(item.tc) : item.tc}</span>
+            </div>
+            <div class="truncate text-[11px] ${isActive ? 'text-white/90' : 'text-stone-500'}">${item.pt}</div>
+          </div>
+          ${isDone ? `<span class="text-xs px-1.5 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-jadeLight text-jade'}">✓</span>` : ''}
+        `;
+        list.appendChild(btn);
+      });
+
+      // Update Progress Bar
+      const count = state.completedLessons.length;
+      document.getElementById('progress-badge').textContent = `${count}/30`;
+      document.getElementById('progress-bar').style.width = `${(count / 30) * 100}%`;
+    }
+
+    function selectLesson(id) {
+      state.currentLessonId = id;
+      state.videoStep = 0;
+      state.videoPlaying = false;
+      state.revisionRevealed = false;
+      window.speechSynthesis.cancel();
+      toggleSidebar(false);
+      renderSidebar(document.getElementById('lesson-search').value);
+      renderLessonHeader();
+      renderLessonContent();
+      updateVideoSubtitles();
+    }
+
+    function renderLessonHeader() {
+      const lesson = getLessonById(state.currentLessonId);
+      document.getElementById('lesson-number-badge').textContent = `${lesson.numZh} • Lição ${lesson.id}`;
+      document.getElementById('lesson-title-tc').textContent = lesson.titleTc;
+      document.getElementById('lesson-title-sc').textContent = `简体: ${toSimplified(lesson.titleTc)}`;
+      document.getElementById('lesson-title-py').textContent = lesson.pinyin;
+      document.getElementById('lesson-title-pt').textContent = lesson.titlePt;
+
+      document.getElementById('lesson-title-tc').classList.toggle('hidden', state.scriptMode === 'sc');
+      document.getElementById('lesson-title-sc').classList.toggle('hidden', state.scriptMode === 'tc');
+
+      const isDone = state.completedLessons.includes(lesson.id);
+      const btn = document.getElementById('btn-complete-lesson');
+      btn.innerHTML = isDone ? '<span>✓ Lição Concluída</span>' : '<span>✓ Concluir Lição</span>';
+      btn.className = isDone
+        ? 'px-3.5 py-2.5 rounded-xl bg-jade text-white font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition'
+        : 'px-3.5 py-2.5 rounded-xl border border-stone-200 hover:bg-jadeLight hover:border-jade hover:text-jade text-stone-700 font-semibold text-xs sm:text-sm flex items-center gap-1.5 transition';
+    }
+
+    function renderLessonContent() {
+      const lesson = getLessonById(state.currentLessonId);
+      const showPy = document.getElementById('toggle-pinyin').checked;
+      const showZy = document.getElementById('toggle-zhuyin').checked;
+      const showPt = document.getElementById('toggle-pt').checked;
+
+      // 1. Render Dialogue Cards
+      const diagContainer = document.getElementById('dialogue-container');
+      diagContainer.innerHTML = lesson.dialogue.map((line, idx) => {
+        const scText = toSimplified(line.tc);
+        return `
+          <div class="dialogue-card bg-white rounded-2xl p-4 sm:p-5 border border-stone-200/90 shadow-xs hover:border-stone-300 transition flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-paperDark text-stone-600">${line.speaker}</span>
+              ${state.scriptMode !== 'sc' ? `<div class="text-xl sm:text-2xl font-zh-tc font-bold text-ink">${line.tc}</div>` : ''}
+              ${state.scriptMode !== 'tc' ? `<div class="text-base sm:text-lg font-zh-sc font-medium text-jade"><span class="text-[11px] uppercase font-sans font-bold text-jade/70 mr-1">简体</span>${scText}</div>` : ''}
+              ${showPy ? `<div class="text-xs sm:text-sm font-semibold text-cinnabar">${line.py}</div>` : ''}
+              ${showZy && line.zy ? `<div class="text-xs font-zh-tc text-stone-400">${line.zy}</div>` : ''}
+              ${showPt ? `<div class="text-sm text-stone-600 pt-0.5">${line.pt}</div>` : ''}
+            </div>
+            <div class="flex sm:flex-col gap-2 shrink-0">
+              <button onclick="speakLineAndSync(${idx}, 'zh-TW')" class="px-3 py-2 rounded-xl bg-cinnabar/10 hover:bg-cinnabar text-cinnabar hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>🔊 Mandarim</span>
+              </button>
+              <button onclick="speakLineAndSync(${idx}, 'pt-BR')" class="px-3 py-2 rounded-xl bg-jadeLight hover:bg-jade text-jade hover:text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <span>🔊 Português</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 2. Render Vocabulary Cards
+      const vocabContainer = document.getElementById('vocab-container');
+      vocabContainer.innerHTML = lesson.vocab.map((item, idx) => {
+        const scWord = toSimplified(item.tc);
+        const scEx = toSimplified(item.exTc);
+        return `
+          <div class="bg-white rounded-2xl p-4 border border-stone-200 flex flex-col justify-between gap-3 hover:shadow-sm transition">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-baseline gap-2.5">
+                  ${state.scriptMode !== 'sc' ? `<span class="text-2xl font-zh-tc font-bold text-ink">${item.tc}</span>` : ''}
+                  ${state.scriptMode !== 'tc' ? `<span class="text-xl font-zh-sc font-bold text-jade">${scWord}</span>` : ''}
+                  <span class="text-sm font-bold text-cinnabar">${item.py}</span>
+                </div>
+                <div class="text-xs text-stone-400 font-zh-tc">${item.zy} • ${item.strokes}</div>
+                <div class="text-sm font-semibold text-stone-800 mt-1">${item.pt}</div>
+              </div>
+              <div class="flex gap-1.5">
+                <button onclick="speakText('${item.tc}', 'zh-TW')" class="w-9 h-9 rounded-xl bg-cinnabar/10 text-cinnabar hover:bg-cinnabar hover:text-white flex items-center justify-center text-sm transition" title="Ouvir palavra">🔊</button>
+                <button onclick="openCharModal(${idx})" class="px-2.5 h-9 rounded-xl bg-paperDark hover:bg-stone-200 text-stone-700 text-xs font-bold transition" title="Detalhes do caractere">筆順</button>
+              </div>
+            </div>
+            <div class="bg-paper rounded-xl p-3 border border-stone-200/70 space-y-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase text-stone-400">Frase Exemplo</span>
+                <button onclick="speakText('${item.exTc}', 'zh-TW')" class="text-[11px] font-semibold text-cinnabar hover:underline">🔊 Ouvir frase</button>
+              </div>
+              ${state.scriptMode !== 'sc' ? `<p class="font-zh-tc text-sm font-bold text-ink">${item.exTc}</p>` : ''}
+              ${state.scriptMode !== 'tc' ? `<p class="font-zh-sc text-xs font-medium text-jade">${scEx}</p>` : ''}
+              <p class="text-xs text-stone-600 italic">${item.exPt}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 3. Render Revision Tab (溫習)
+      const revContainer = document.getElementById('revision-container');
+      revContainer.innerHTML = lesson.dialogue.map(line => `
+        <div onclick="this.querySelector('.rev-hint').classList.toggle('hidden')" class="p-3.5 rounded-xl border border-stone-100 hover:bg-paper cursor-pointer transition">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold text-stone-400 mr-2">${line.speaker}:</span>
+              <span class="font-zh-tc text-xl font-bold text-ink">${state.scriptMode === 'sc' ? toSimplified(line.tc) : line.tc}</span>
+            </div>
+            <button onclick="event.stopPropagation(); speakText('${line.tc}', 'zh-TW')" class="px-2.5 py-1 rounded-lg bg-paperDark hover:bg-cinnabar hover:text-white text-xs font-semibold transition">🔊</button>
+          </div>
+          <div class="rev-hint ${state.revisionRevealed ? '' : 'hidden'} mt-2 pt-2 border-t border-stone-100 text-xs space-y-0.5">
+            <div class="text-jade font-zh-sc">简体: ${toSimplified(line.tc)}</div>
+            <div class="text-cinnabar font-semibold">${line.py}</div>
+            <div class="text-stone-600">${line.pt}</div>
+          </div>
+        </div>
+      `).join('');
+
+      // 4. Render Practice & Quiz
+      const pracContainer = document.getElementById('practice-dialogue-container');
+      pracContainer.innerHTML = lesson.practice.map(p => `
+        <div class="p-3.5 rounded-xl bg-paper border border-stone-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold text-jade">${p.speaker}</span>
+            <p class="font-zh-tc text-base font-bold text-ink">${p.tc} <span class="font-zh-sc text-sm font-normal text-jade">(${toSimplified(p.tc)})</span></p>
+            <p class="text-xs text-cinnabar font-medium">${p.py}</p>
+            <p class="text-xs text-stone-600">${p.pt}</p>
+          </div>
+          <button onclick="speakText('${p.tc}', 'zh-TW')" class="px-3 py-1.5 rounded-lg bg-white border border-stone-200 hover:border-cinnabar text-xs font-semibold shrink-0">🔊 Ouvir</button>
+        </div>
+      `).join('');
+
+      const quizContainer = document.getElementById('quiz-container');
+      quizContainer.innerHTML = lesson.quiz.map((qItem, qIdx) => `
+        <div class="p-4 rounded-xl bg-paper border border-stone-200 space-y-2.5">
+          <p class="text-sm font-bold text-ink">${qIdx + 1}. ${qItem.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${qItem.opts.map((opt, oIdx) => `
+              <button onclick="checkQuizAnswer(this, ${oIdx === qItem.ans})" class="p-2.5 rounded-xl bg-white border border-stone-200 hover:border-cinnabar text-xs font-semibold text-left transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function speakLineAndSync(idx, lang) {
+      const lesson = getLessonById(state.currentLessonId);
+      const line = lesson.dialogue[idx];
+      state.videoStep = idx;
+      updateVideoSubtitles();
+      speakText(lang === 'zh-TW' ? line.tc : line.pt, lang);
+    }
+
+    function checkQuizAnswer(btn, isCorrect) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll('button').forEach(b => {
+        b.disabled = true;
+        b.classList.add('opacity-70');
+      });
+      if (isCorrect) {
+        btn.classList.remove('bg-white', 'border-stone-200', 'opacity-70');
+        btn.classList.add('bg-jade', 'text-white', 'border-jade');
+        state.quizScore += 10;
+        document.getElementById('quiz-score').textContent = `Pontuação: ${state.quizScore}`;
+        showToast('Resposta correta! +10 pontos', '🎉');
+      } else {
+        btn.classList.remove('bg-white', 'border-stone-200', 'opacity-70');
+        btn.classList.add('bg-cinnabar', 'text-white', 'border-cinnabar');
+        showToast('Tente revisar o diálogo acima!', '💡');
+      }
+    }
+
+    function toggleRevealAllRevision() {
+      state.revisionRevealed = !state.revisionRevealed;
+      renderLessonContent();
+    }
+
+    function toggleLessonComplete() {
+      const id = state.currentLessonId;
+      if (state.completedLessons.includes(id)) {
+        state.completedLessons = state.completedLessons.filter(x => x !== id);
+        showToast('Lição desmarcada.', 'ℹ️');
+      } else {
+        state.completedLessons.push(id);
+        showToast('Parabéns! Lição marcada como concluída.', '🏆');
+      }
+      localStorage.setItem('ocac_500_completed', JSON.stringify(state.completedLessons));
+      renderSidebar();
+      renderLessonHeader();
+    }
+
+    // =========================================================================
+    // 7. TABS, SCRIPT MODES & MODAL CONTROLS
+    // =========================================================================
+    function switchAppView(view) {
+      const isCourse = view === 'course';
+      document.getElementById('view-course').classList.toggle('hidden', !isCourse);
+      document.getElementById('view-studio').classList.toggle('hidden', isCourse);
+
+      ['nav-btn-course', 'mob-btn-course'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = isCourse
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-cinnabar shadow-sm flex-1 md:flex-none'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-stone-600 hover:text-ink flex-1 md:flex-none';
+      });
+      ['nav-btn-studio', 'mob-btn-studio'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = !isCourse
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-cinnabar shadow-sm flex-1 md:flex-none'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition text-stone-600 hover:text-ink flex-1 md:flex-none';
+      });
+    }
+
+    function switchLessonTab(tabName) {
+      state.activeTab = tabName;
+      ['leitura', 'vocab', 'revisao', 'pratica'].forEach(t => {
+        const panel = document.getElementById(`panel-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        const active = t === tabName;
+        panel.classList.toggle('hidden', !active);
+        btn.className = active
+          ? 'flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-white text-cinnabar shadow-sm transition'
+          : 'flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-stone-600 hover:text-ink transition';
+      });
+    }
+
+    function setScriptMode(mode) {
+      state.scriptMode = mode;
+      ['both', 'tc', 'sc'].forEach(m => {
+        const btn = document.getElementById(`script-${m}`);
+        btn.className = m === mode
+          ? 'px-2.5 py-1.5 rounded-lg font-semibold bg-ink text-white transition'
+          : 'px-2.5 py-1.5 rounded-lg font-semibold text-stone-600 hover:text-ink transition';
+      });
+      renderSidebar(document.getElementById('lesson-search').value);
+      renderLessonHeader();
+      renderLessonContent();
+      updateVideoSubtitles();
+    }
+
+    function openCharModal(vocabIdx) {
+      const lesson = getLessonById(state.currentLessonId);
+      const item = lesson.vocab[vocabIdx];
+      if (!item) return;
+      document.getElementById('modal-char-tc').textContent = item.tc;
+      document.getElementById('modal-char-sc').textContent = toSimplified(item.tc);
+      document.getElementById('modal-char-py').textContent = item.py;
+      document.getElementById('modal-char-zy').textContent = item.zy;
+      document.getElementById('modal-char-pt').textContent = item.pt;
+      document.getElementById('modal-char-stroke').textContent = `Estrutura: ${item.strokes}`;
+      document.getElementById('modal-ex-tc').textContent = item.exTc;
+      document.getElementById('modal-ex-sc').textContent = `简体: ${toSimplified(item.exTc)}`;
+      document.getElementById('modal-ex-pt').textContent = item.exPt;
+      document.getElementById('char-modal').classList.remove('hidden');
+    }
+
+    function closeCharModal() {
+      document.getElementById('char-modal').classList.add('hidden');
+    }
+
+    function speakModalWord() {
+      const word = document.getElementById('modal-char-tc').textContent;
+      speakText(word, 'zh-TW');
+    }
+
+    // =========================================================================
+    // 8. AUDIO / VIDEO STUDIO & TRILÍNGUE TRANSLATOR
+    // =========================================================================
+    const PHRASEBOOK_TRANSLATOR = [
+      { pt: 'bom dia', tc: '您早！', py: 'nín zǎo!' },
+      { pt: 'olá', tc: '你好！', py: 'nǐ hǎo!' },
+      { pt: 'como vai você', tc: '您好嗎？', py: 'nín hǎo ma?' },
+      { pt: 'obrigado', tc: '謝謝您！', py: 'xiè xie nín!' },
+      { pt: 'muito prazer em conhecê-lo', tc: '很高興認識你！', py: 'hěn gāo xìng rèn shì nǐ!' },
+      { pt: 'eu estou aprendendo chinês', tc: '我在學中文。', py: 'wǒ zài xué zhōng wén.' },
+      { pt: 'quanto custa', tc: '多少錢？', py: 'duō shǎo qián?' },
+      { pt: 'até logo', tc: '再見！', py: 'zài jiàn!' },
+      { pt: 'desculpe', tc: '對不起！', py: 'dùi bù qǐ!' },
+      { pt: 'não tem problema', tc: '沒關係。', py: 'méi guān xì.' }
+    ];
+
+    function fillSamplePhrase(type) {
+      const input = document.getElementById('studio-input');
+      if (type === 'bomdia') input.value = 'Bom dia, como vai você? Eu estou muito bem, obrigado.';
+      if (type === 'escola') input.value = '我到學校去學中文，李先生是我們的老師。';
+      if (type === 'preco') input.value = '請問，毛筆一枝多少錢？';
+      runStudioTranslation();
+    }
+
+    function runStudioTranslation() {
+      const raw = document.getElementById('studio-input').value.trim();
+      if (!raw) {
+        showToast('Digite ou fale uma frase primeiro.', '✍️');
+        return;
+      }
+
+      const hasChinese = /[\u4e00-\u9fa5]/.test(raw);
+      let tcOut = '';
+      let scOut = '';
+      let pyOut = '';
+      let ptOut = '';
+
+      if (hasChinese) {
+        tcOut = toTraditional(raw);
+        scOut = toSimplified(raw);
+        // Check if matches any dialogue line in the course for exact Pinyin & Portuguese
+        let matched = null;
+        for (const l of LESSONS_DATA) {
+          for (const d of l.dialogue) {
+            if (d.tc.includes(tcOut) || tcOut.includes(d.tc.replace(/[。？！]/g, ''))) {
+              matched = d;
+              break;
+            }
+          }
+          if (matched) break;
+        }
+        pyOut = matched ? matched.py : 'Pronúncia em Mandarim pronta para áudio (clique em Ouvir)';
+        ptOut = matched ? matched.pt : `Tradução contextual: "${tcOut}" (Use o áudio para praticar a pronúncia).`;
+      } else {
+        const lower = raw.toLowerCase();
+        // Match against course dialogues or phrasebook
+        let matchedDialog = null;
+        for (const l of LESSONS_DATA) {
+          for (const d of l.dialogue) {
+            if (d.pt.toLowerCase().includes(lower) || lower.includes(d.pt.toLowerCase().replace(/[.?!]/g, ''))) {
+              matchedDialog = d;
+              break;
+            }
+          }
+          if (matchedDialog) break;
+        }
+
+        if (matchedDialog) {
+          tcOut = matchedDialog.tc;
+          scOut = toSimplified(matchedDialog.tc);
+          pyOut = matchedDialog.py;
+          ptOut = raw;
+        } else {
+          // Build phrase translation from phrasebook segments
+          let foundPartsTc = [];
+          let foundPartsPy = [];
+          PHRASEBOOK_TRANSLATOR.forEach(entry => {
+            if (lower.includes(entry.pt)) {
+              foundPartsTc.push(entry.tc);
+              foundPartsPy.push(entry.py);
+            }
+          });
+          if (foundPartsTc.length > 0) {
+            tcOut = foundPartsTc.join(' ');
+            scOut = toSimplified(tcOut);
+            pyOut = foundPartsPy.join(' ');
+            ptOut = raw;
+          } else {
+            tcOut = '我正在學習華語（五百字說華語）。';
+            scOut = '我正在学习华语（五百字说华语）。';
+            pyOut = 'wǒ zhèng zài xué xí huá yǔ (wǔ bǎi zì shuō huá yǔ).';
+            ptOut = raw;
+          }
+        }
+      }
+
+      document.getElementById('res-tc').textContent = tcOut;
+      document.getElementById('res-sc').textContent = scOut;
+      document.getElementById('res-py').textContent = pyOut;
+      document.getElementById('res-pt').textContent = ptOut;
+      showToast('Tradução trilíngue atualizada!', '✅');
+    }
+
+    function handleMediaUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const player = document.getElementById('custom-video-player');
+      const placeholder = document.getElementById('media-placeholder');
+      player.src = url;
+      player.classList.remove('hidden');
+      placeholder.classList.add('hidden');
+      player.play();
+      showToast(`Arquivo "${file.name}" carregado com sucesso!`, '🎬');
+    }
+
+    function syncToCustomVideo() {
+      const overlay = document.getElementById('custom-video-sub-overlay');
+      document.getElementById('overlay-tc').textContent = document.getElementById('res-tc').textContent;
+      document.getElementById('overlay-sc').textContent = document.getElementById('res-sc').textContent;
+      document.getElementById('overlay-pt').textContent = document.getElementById('res-pt').textContent;
+      overlay.classList.remove('hidden');
+      showToast('Legenda trilíngue aplicada ao player!', '📺');
+    }
+
+    let recognition = null;
+    let isRecording = false;
+    function toggleSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        showToast('Reconhecimento de voz não suportado neste navegador.', '⚠️');
+        return;
+      }
+      const btn = document.getElementById('btn-mic-record');
+      const status = document.getElementById('mic-status');
+
+      if (isRecording && recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SpeechRec();
+      recognition.lang = document.getElementById('mic-lang').value;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        isRecording = true;
+        btn.classList.add('speaking-pulse');
+        btn.innerHTML = '<span>⏹️ Parar Gravação</span>';
+        status.textContent = 'Ouvindo sua voz... fale agora.';
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('studio-input').value = transcript;
+        status.textContent = `Capturado: "${transcript}"`;
+        runStudioTranslation();
+      };
+
+      recognition.onerror = (err) => {
+        status.textContent = 'Erro ao capturar áudio: ' + err.error;
+      };
+
+      recognition.onend = () => {
+        isRecording = false;
+        btn.classList.remove('speaking-pulse');
+        btn.innerHTML = '<span>🎙️ Iniciar Gravação de Voz</span>';
+      };
+
+      recognition.start();
+    }
+
+    // =========================================================================
+    // 9. UTILITIES & INITIALIZATION
+    // =========================================================================
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    let toastTimeout;
+    function showToast(msg, icon = '●') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 3000);
+    }
+
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleSidebar(true));
+    document.getElementById('lesson-search').addEventListener('input', (e) => renderSidebar(e.target.value));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderSidebar();
+      renderLessonHeader();
+      renderLessonContent();
+      updateVideoSubtitles();
+      initCanvas();
+    });
+  </script>
+</body>
+</html>
