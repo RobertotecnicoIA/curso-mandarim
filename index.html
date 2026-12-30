@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FAF7F2" />
   <title>五百字說華語 | Aprenda Chinês com 500 Palavras</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -85,6 +89,13 @@
 
       <!-- Global Script & View Controls -->
       <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Voice Engine Status Pill -->
+        <button onclick="openVoiceHelpModal()" id="voice-engine-badge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-paperDark hover:bg-stone-200/80 border border-stone-200 text-[11px] font-semibold text-stone-700 transition" title="Ver status do motor de áudio e instruções">
+          <span id="voice-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="voice-status-text" class="hidden sm:inline">Detectando Voz...</span>
+          <span class="sm:hidden">Áudio</span>
+        </button>
+
         <!-- Main Mode Switcher -->
         <div class="hidden md:flex bg-paperDark p-1 rounded-xl border border-stone-200">
           <button onclick="switchAppView('course')" id="nav-btn-course" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-cinnabar shadow-sm">
@@ -157,6 +168,31 @@
 
     <!-- Main Content Area -->
     <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+
+      <!-- Mobile/Smartphone Audio Fallback Banner -->
+      <div id="mobile-audio-banner" class="hidden mb-5 bg-amber-50 border border-amber-200/90 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+        <div class="flex items-start gap-3">
+          <span class="text-xl shrink-0 mt-0.5">📱</span>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-xs sm:text-sm font-bold text-amber-950">Modo Áudio Online Automático Ativado</h3>
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">Anti-Silêncio</span>
+            </div>
+            <p class="text-xs text-amber-900/90 mt-0.5">
+              Seu celular não possui o pacote de voz em Mandarim instalado localmente. Ativamos o áudio em nuvem para você ouvir todas as lições normalmente.
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="testMandarinAudio()" class="px-3 py-1.5 rounded-xl bg-cinnabar text-white text-xs font-bold hover:bg-cinnabarDark transition">
+            Testar Áudio 🔊
+          </button>
+          <button onclick="openVoiceHelpModal()" class="px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-amber-950 text-xs font-semibold hover:bg-amber-100 transition">
+            Ativar Offline
+          </button>
+          <button onclick="dismissAudioBanner()" class="p-1.5 text-amber-700 hover:text-amber-950 text-xs" title="Dispensar aviso">✕</button>
+        </div>
+      </div>
 
       <!-- VIEW 1: COURSE LESSONS -->
       <div id="view-course" class="space-y-6">
@@ -491,6 +527,64 @@
       </div>
     </div>
   </div>
+
+  <!-- Mobile Audio Diagnostic & Offline Setup Modal -->
+  <div id="voice-help-modal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl border border-stone-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-stone-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🔊</span>
+          <h3 class="font-bold text-base text-ink">Diagnóstico & Configuração de Áudio</h3>
+        </div>
+        <button onclick="closeVoiceHelpModal()" class="w-8 h-8 rounded-full hover:bg-stone-100 flex items-center justify-center text-stone-500">✕</button>
+      </div>
+
+      <div class="bg-paper rounded-xl p-3.5 border border-stone-200 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-stone-600">Status Atual do Motor:</span>
+          <span id="modal-voice-status" class="font-bold text-jade">Verificando...</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-stone-600">Vozes Chinesas Detectadas:</span>
+          <span id="modal-voice-list" class="font-mono text-stone-700 text-right">Nenhuma</span>
+        </div>
+        <div class="pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-stone-200/70">
+          <label class="flex items-center gap-2 cursor-pointer font-semibold text-ink">
+            <input type="checkbox" id="force-online-tts" onchange="toggleForceOnlineTTS(this.checked)" class="accent-cinnabar rounded" />
+            <span>Forçar Áudio Online (Nuvem)</span>
+          </label>
+          <button onclick="testMandarinAudio()" class="px-3 py-1.5 rounded-lg bg-cinnabar text-white font-bold hover:bg-cinnabarDark transition">
+            ▶ Testar Pronúncia (你好)
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-stone-700">
+        <h4 class="font-bold text-ink text-sm">Por que alguns celulares ficam mudos no Mandarim?</h4>
+        <p class="leading-relaxed">
+          Celulares vendidos no Brasil (como Samsung Galaxy A05 e outros Android) vêm de fábrica apenas com o pacote de voz em Português. Quando o pacote de Chinês não está instalado, este aplicativo usa automaticamente o <strong>Áudio Online</strong>.
+        </p>
+
+        <div class="bg-jadeLight/50 border border-jade/20 rounded-xl p-3.5 space-y-1.5">
+          <h5 class="font-bold text-jade text-xs">📲 Como baixar a voz em Mandarim para usar Offline (Android):</h5>
+          <ol class="list-decimal list-inside space-y-1 text-stone-700">
+            <li>Abra as <strong>Configurações</strong> do smartphone.</li>
+            <li>Vá em <strong>Gerenciamento geral</strong> &gt; <strong>Conversão de texto em voz</strong>.</li>
+            <li>Em <em>Mecanismo preferencial</em>, escolha <strong>Reconhecimento e síntese de voz do Google</strong>.</li>
+            <li>Toque na <strong>engrenagem (⚙️)</strong> ao lado &gt; <strong>Instalar dados de voz</strong>.</li>
+            <li>Baixe <strong>Chinês (Taiwan)</strong> e <strong>Chinês (China)</strong>.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button onclick="closeVoiceHelpModal()" class="px-4 py-2 rounded-xl bg-ink text-white text-xs font-semibold hover:bg-stone-800">Entendi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio Player for Online TTS Fallback -->
+  <audio id="online-tts-audio" preload="none" class="hidden"></audio>
 
   <script>
     // =========================================================================
@@ -1003,17 +1097,265 @@
       videoTimer: null,
       animFrame: 0,
       revisionRevealed: false,
-      quizScore: 0
+      quizScore: 0,
+      zhVoice: null,
+      ptVoice: null,
+      allZhVoices: [],
+      voicesLoaded: false,
+      forceOnlineTTS: localStorage.getItem('ocac_500_force_online_tts') === 'true',
+      bannerDismissed: false
     };
 
     // =========================================================================
-    // 4. SPEECH SYNTHESIS (AUDIO ENGINE FOR MANDARIN & PORTUGUESE)
+    // 4. ASYNCHRONOUS VOICE DETECTOR & HYBRID TTS AUDIO ENGINE (NATIVE + ONLINE)
     // =========================================================================
-    function speakText(text, lang = 'zh-TW', onEndCallback = null) {
+    function initVoiceEngine() {
       if (!('speechSynthesis' in window)) {
-        showToast('Seu navegador não suporta síntese de voz.', '⚠️');
+        updateVoiceUIStatus();
         return;
       }
+
+      const detectVoices = () => {
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || voices.length === 0) return false;
+
+        state.voicesLoaded = true;
+        // Filter all Chinese / Mandarin voices (zh-TW, zh-CN, zh-HK, cmn, etc.)
+        state.allZhVoices = voices.filter(v => {
+          const lang = (v.lang || '').toLowerCase();
+          const name = (v.name || '').toLowerCase();
+          return lang.startsWith('zh') || lang.includes('cmn') || name.includes('chinese') || name.includes('mandarin');
+        });
+
+        // Smart Priority Fallback: zh-TW -> zh-CN -> zh-HK -> any zh
+        state.zhVoice =
+          state.allZhVoices.find(v => v.lang.toLowerCase() === 'zh-tw' || v.lang.toLowerCase() === 'zh_tw') ||
+          state.allZhVoices.find(v => v.lang.toLowerCase() === 'zh-cn' || v.lang.toLowerCase() === 'zh_cn') ||
+          state.allZhVoices.find(v => v.lang.toLowerCase() === 'zh-hk' || v.lang.toLowerCase() === 'zh_hk') ||
+          state.allZhVoices[0] ||
+          null;
+
+        // Portuguese Voice Detection
+        state.ptVoice =
+          voices.find(v => v.lang.toLowerCase() === 'pt-br' || v.lang.toLowerCase() === 'pt_br') ||
+          voices.find(v => v.lang.toLowerCase().startsWith('pt')) ||
+          null;
+
+        updateVoiceUIStatus();
+        return true;
+      };
+
+      // Immediate check + Event Listener + Polling for Android/iOS async loading
+      detectVoices();
+      window.speechSynthesis.onvoiceschanged = detectVoices;
+
+      let attempts = 0;
+      const pollInterval = setInterval(() => {
+        attempts++;
+        if (detectVoices() || attempts >= 15) {
+          clearInterval(pollInterval);
+          updateVoiceUIStatus();
+        }
+      }, 300);
+    }
+
+    function updateVoiceUIStatus() {
+      const dot = document.getElementById('voice-status-dot');
+      const text = document.getElementById('voice-status-text');
+      const modalStatus = document.getElementById('modal-voice-status');
+      const modalList = document.getElementById('modal-voice-list');
+      const banner = document.getElementById('mobile-audio-banner');
+      const forceCheckbox = document.getElementById('force-online-tts');
+
+      if (forceCheckbox) forceCheckbox.checked = state.forceOnlineTTS;
+
+      const usingOnline = state.forceOnlineTTS || !state.zhVoice;
+
+      if (!usingOnline && state.zhVoice) {
+        dot.className = 'w-2 h-2 rounded-full bg-jade';
+        text.textContent = `Voz Nativa (${state.zhVoice.lang})`;
+        if (modalStatus) {
+          modalStatus.textContent = `Nativo (${state.zhVoice.name})`;
+          modalStatus.className = 'font-bold text-jade';
+        }
+        if (banner) banner.classList.add('hidden');
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        text.textContent = 'Áudio Online (Nuvem)';
+        if (modalStatus) {
+          modalStatus.textContent = state.forceOnlineTTS
+            ? 'Modo Nuvem Online (Forçado)'
+            : 'Modo Nuvem Online (Sem pacote local)';
+          modalStatus.className = 'font-bold text-amber-700';
+        }
+        if (banner && !state.bannerDismissed) {
+          banner.classList.remove('hidden');
+        }
+      }
+
+      if (modalList) {
+        modalList.textContent = state.allZhVoices.length > 0
+          ? state.allZhVoices.map(v => `${v.name} (${v.lang})`).join(', ')
+          : 'Nenhuma voz local instalada';
+      }
+    }
+
+    function splitTextIntoChunks(text, maxLen = 160) {
+      const clean = text.replace(/\s+/g, ' ').trim();
+      if (clean.length <= maxLen) return [clean];
+      const parts = clean.split(/([。！？，、；.!?,;])/);
+      const chunks = [];
+      let current = '';
+      for (const part of parts) {
+        if ((current + part).length > maxLen && current.length > 0) {
+          chunks.push(current.trim());
+          current = part;
+        } else {
+          current += part;
+        }
+      }
+      if (current.trim()) chunks.push(current.trim());
+      return chunks;
+    }
+
+    function stopAllAudio() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      const audioEl = document.getElementById('online-tts-audio');
+      if (audioEl) {
+        audioEl.pause();
+        audioEl.removeAttribute('src');
+      }
+    }
+
+    function playOnlineTTS(text, lang = 'zh-TW', onEndCallback = null) {
+      const audioEl = document.getElementById('online-tts-audio');
+      if (!audioEl) {
+        if (onEndCallback) onEndCallback();
+        return;
+      }
+
+      const chunks = splitTextIntoChunks(text, 160);
+      const rate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
+      const targetLang = lang.toLowerCase().startsWith('zh') ? 'zh-TW' : 'pt-BR';
+      let chunkIdx = 0;
+
+      const playNextChunk = () => {
+        if (chunkIdx >= chunks.length) {
+          if (onEndCallback) onEndCallback();
+          return;
+        }
+
+        const q = encodeURIComponent(chunks[chunkIdx]);
+        const primaryUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${targetLang}&q=${q}`;
+        const fallbackUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${targetLang}&q=${q}`;
+
+        audioEl.src = primaryUrl;
+        audioEl.playbackRate = rate;
+
+        audioEl.onended = () => {
+          chunkIdx++;
+          playNextChunk();
+        };
+
+        audioEl.onerror = () => {
+          // Try secondary cloud endpoint if primary fails
+          if (audioEl.src !== fallbackUrl) {
+            audioEl.src = fallbackUrl;
+            audioEl.playbackRate = rate;
+            audioEl.play().catch(() => {
+              showToast('Verifique sua conexão com a internet para o áudio online.', '⚠️');
+              if (onEndCallback) onEndCallback();
+            });
+          } else {
+            showToast('Não foi possível reproduzir o áudio online no momento.', '⚠️');
+            if (onEndCallback) onEndCallback();
+          }
+        };
+
+        audioEl.play().catch(() => {
+          showToast('Toque novamente para liberar o áudio no navegador.', '🔊');
+          if (onEndCallback) onEndCallback();
+        });
+      };
+
+      playNextChunk();
+    }
+
+    function speakText(text, lang = 'zh-TW', onEndCallback = null) {
+      stopAllAudio();
+      const isChinese = lang.toLowerCase().startsWith('zh');
+
+      // Use Online TTS automatically if forced or if device has no local Chinese voice pack
+      if (isChinese && (state.forceOnlineTTS || !state.zhVoice)) {
+        playOnlineTTS(text, lang, onEndCallback);
+        return;
+      }
+
+      if (!('speechSynthesis' in window)) {
+        playOnlineTTS(text, lang, onEndCallback);
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = parseFloat(document.getElementById('speech-rate')?.value || '0.95');
+
+      if (isChinese && state.zhVoice) {
+        utterance.voice = state.zhVoice;
+        utterance.lang = state.zhVoice.lang;
+      } else if (!isChinese && state.ptVoice) {
+        utterance.voice = state.ptVoice;
+        utterance.lang = state.ptVoice.lang;
+      } else {
+        utterance.lang = lang;
+      }
+
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        if (onEndCallback) onEndCallback();
+      };
+
+      utterance.onend = done;
+      utterance.onerror = () => {
+        // Automatic fallback to online TTS if native engine throws an error on mobile
+        if (isChinese) {
+          playOnlineTTS(text, lang, done);
+        } else {
+          done();
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function testMandarinAudio() {
+      showToast('Reproduzindo teste em Mandarim: 你好，歡迎學習華語！', '🔊');
+      speakText('你好，歡迎學習華語！', 'zh-TW');
+    }
+
+    function toggleForceOnlineTTS(checked) {
+      state.forceOnlineTTS = checked;
+      localStorage.setItem('ocac_500_force_online_tts', checked ? 'true' : 'false');
+      updateVoiceUIStatus();
+      showToast(checked ? 'Modo Áudio Online ativado.' : 'Modo Detecção Automática ativado.', '🔊');
+    }
+
+    function dismissAudioBanner() {
+      state.bannerDismissed = true;
+      document.getElementById('mobile-audio-banner').classList.add('hidden');
+    }
+
+    function openVoiceHelpModal() {
+      updateVoiceUIStatus();
+      document.getElementById('voice-help-modal').classList.remove('hidden');
+    }
+
+    function closeVoiceHelpModal() {
+      document.getElementById('voice-help-modal').classList.add('hidden');
+    }
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.lang = lang;
@@ -1223,7 +1565,7 @@
         runVideoSequence();
       } else {
         icon.innerHTML = '<path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/>';
-        window.speechSynthesis.cancel();
+        stopAllAudio();
       }
     }
 
@@ -1311,7 +1653,7 @@
       state.videoStep = 0;
       state.videoPlaying = false;
       state.revisionRevealed = false;
-      window.speechSynthesis.cancel();
+      stopAllAudio();
       toggleSidebar(false);
       renderSidebar(document.getElementById('lesson-search').value);
       renderLessonHeader();
@@ -1776,6 +2118,7 @@
     document.getElementById('lesson-search').addEventListener('input', (e) => renderSidebar(e.target.value));
 
     window.addEventListener('DOMContentLoaded', () => {
+      initVoiceEngine();
       renderSidebar();
       renderLessonHeader();
       renderLessonContent();
